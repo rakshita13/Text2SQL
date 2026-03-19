@@ -1,0 +1,1229 @@
+HAIER_DB STRUCTURE BACKUP
+==================================================
+
+TABLE: areasalesmanagerpjpplan_10records
+------------------------------
+  id | integer | NO | nextval('areasalesmanagerpjpplan_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  asm_pjpplan_pjpid | integer | YES | None
+  asm_pjpplan_zone | character varying | YES | None
+  asm_pjpplan_branch | character varying | YES | None
+  asm_pjpplan_state | character varying | YES | None
+  asm_pjpplan_district | character varying | YES | None
+  asm_pjpplan_town | character varying | YES | None
+  asm_pjpplan_channel | character varying | YES | None
+  asm_pjpplan_businessclassificationid | integer | YES | None
+  asm_pjpplan_businessclassificationname | character varying | YES | None
+  asm_pjpplan_dealerid | integer | YES | None
+  asm_pjpplan_customercode | character varying | YES | None
+  asm_pjpplan_customername | character varying | YES | None
+  asm_pjpplan_dealername | character varying | YES | None
+  asm_pjpplan_pjpcode | character varying | YES | None
+  asm_pjpplan_userid | integer | YES | None
+  asm_pjpplan_username | integer | YES | None
+  asm_pjpplan_pbccode | character varying | YES | None
+  asm_pjpplan_fullname | character varying | YES | None
+  asm_pjpplan_reportingtoid | integer | YES | None
+  asm_pjpplan_reportingtousername | character varying | YES | None
+  asm_pjpplan_reportingtoname | character varying | YES | None
+  asm_pjpplan_reportingtousertype | character varying | YES | None
+  asm_pjpplan_visitdate | timestamp without time zone | YES | None
+  asm_pjpplan_approved1 | integer | YES | None
+  asm_pjpplan_approvalstatus1 | character varying | YES | None
+  asm_pjpplan_remarks1 | character varying | YES | None
+  asm_pjpplan_isactive | integer | YES | None
+  asm_pjpplan_activestatus | character varying | YES | None
+  asm_pjpplan_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: areasalesmanagerpjpplan_unplanned_10records
+------------------------------
+  id | integer | NO | nextval('areasalesmanagerpjpplan_unplanned_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  areasalesmanagerpjpplan_unplanned_pjpid | integer | YES | None
+  areasalesmanagerpjpplan_unplanned_zone | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_branch | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_state | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_district | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_town | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_dealer | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_pjpcode | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_location | text | YES | None
+  areasalesmanagerpjpplan_unplanned_username | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_reportingmanager | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_visitdate | timestamp without time zone | YES | None
+  areasalesmanagerpjpplan_unplanned_reportingapprovalstatus | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_reportingmanagerapprovalremar | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_isactive | integer | YES | None
+  areasalesmanagerpjpplan_unplanned_pjpactivestatus | character varying | YES | None
+  areasalesmanagerpjpplan_unplanned_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: areasalesmanagerprimarysalestarget_10records
+------------------------------
+  id | integer | NO | nextval('areasalesmanagerprimarysalestarget_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  asm_primarysalestarget_year | integer | YES | None
+  asm_primarysalestarget_district | character varying | YES | None
+  asm_primarysalestarget_areaoffice | character varying | YES | None
+  asm_primarysalestarget_bsmcode | character varying | YES | None
+  asm_primarysalestarget_amcode | character varying | YES | None
+  asm_primarysalestarget_old | character varying | YES | None
+  asm_primarysalestarget_sc | text | YES | None
+  asm_primarysalestarget_amname | character varying | YES | None
+  asm_primarysalestarget_customer | character varying | YES | None
+  asm_primarysalestarget_customername | character varying | YES | None
+  asm_primarysalestarget_rrcmt | character varying | YES | None
+  asm_primarysalestarget_channel | character varying | YES | None
+  asm_primarysalestarget_product | character varying | YES | None
+  asm_primarysalestarget_ttlqty | integer | YES | None
+  asm_primarysalestarget_ttlval | character varying | YES | None
+  asm_primarysalestarget_janqty | integer | YES | None
+  asm_primarysalestarget_janval | integer | YES | None
+  asm_primarysalestarget_febqty | integer | YES | None
+  asm_primarysalestarget_febval | integer | YES | None
+  asm_primarysalestarget_marqty | integer | YES | None
+  asm_primarysalestarget_marval | integer | YES | None
+  asm_primarysalestarget_aprqty | integer | YES | None
+  asm_primarysalestarget_aprval | integer | YES | None
+  asm_primarysalestarget_mayqty | integer | YES | None
+  asm_primarysalestarget_mayval | integer | YES | None
+  asm_primarysalestarget_junqty | integer | YES | None
+  asm_primarysalestarget_junval | integer | YES | None
+  asm_primarysalestarget_julqty | integer | YES | None
+  asm_primarysalestarget_julval | integer | YES | None
+  asm_primarysalestarget_augqty | integer | YES | None
+  asm_primarysalestarget_augval | integer | YES | None
+  asm_primarysalestarget_sepqty | integer | YES | None
+  asm_primarysalestarget_sepval | integer | YES | None
+  asm_primarysalestarget_octqty | integer | YES | None
+  asm_primarysalestarget_octval | integer | YES | None
+  asm_primarysalestarget_novqty | integer | YES | None
+  asm_primarysalestarget_novval | integer | YES | None
+  asm_primarysalestarget_decqty | integer | YES | None
+  asm_primarysalestarget_decval | integer | YES | None
+  asm_primarysalestarget_insertedby | text | YES | None
+  asm_primarysalestarget_plant | character varying | YES | None
+  asm_primarysalestarget_salesofficename | character varying | YES | None
+  asm_primarysalestarget_branch | character varying | YES | None
+  asm_primarysalestarget_state | character varying | YES | None
+  asm_primarysalestarget_zone | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: areasalesmanagervisitdealer_10records
+------------------------------
+  id | integer | NO | nextval('areasalesmanagervisitdealer_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  areasalesmanagervisitdealer_zone | character varying | YES | None
+  areasalesmanagervisitdealer_branch | character varying | YES | None
+  areasalesmanagervisitdealer_state | character varying | YES | None
+  areasalesmanagervisitdealer_district | character varying | YES | None
+  areasalesmanagervisitdealer_town | character varying | YES | None
+  areasalesmanagervisitdealer_dealerid | integer | YES | None
+  areasalesmanagervisitdealer_autocode | character varying | YES | None
+  areasalesmanagervisitdealer_customercode | character varying | YES | None
+  areasalesmanagervisitdealer_customername | character varying | YES | None
+  areasalesmanagervisitdealer_dealername | character varying | YES | None
+  areasalesmanagervisitdealer_channel | character varying | YES | None
+  areasalesmanagervisitdealer_pjpcode | character varying | YES | None
+  areasalesmanagervisitdealer_userloginid | integer | YES | None
+  areasalesmanagervisitdealer_username | character varying | YES | None
+  areasalesmanagervisitdealer_timeins | timestamp without time zone | YES | None
+  areasalesmanagervisitdealer_punchdate | timestamp without time zone | YES | None
+  areasalesmanagervisitdealer_timein | character varying | YES | None
+  areasalesmanagervisitdealer_timeout | character varying | YES | None
+  areasalesmanagervisitdealer_kilometers | character varying | YES | None
+  areasalesmanagervisitdealer_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: arod_amountrecievable_overdue_collection_10records
+------------------------------
+  id | integer | NO | nextval('arod_amountrecievable_overdue_collection_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  arod_collection_branch | character varying | YES | None
+  arod_collection_zone | character varying | YES | None
+  arod_collection_customername | character varying | YES | None
+  arod_collection_account | character varying | YES | None
+  arod_collection_accounting_document_number | character varying | YES | None
+  arod_collection_document_number_clearing_document | text | YES | None
+  arod_collection_document_type | character varying | YES | None
+  arod_collection_posting_date | character varying | YES | None
+  arod_collection_amount_in_document_currency | character varying | YES | None
+  arod_collection_effective_exchange_rate_line_item | integer | YES | None
+  arod_collection_local_currency | character varying | YES | None
+  arod_collection_document_header_text | character varying | YES | None
+  arod_collection_item_text | character varying | YES | None
+  arod_collection_reference_document_number | character varying | YES | None
+  arod_collection_reason_code_for_payments | integer | YES | None
+  arod_collection_assignment_number | character varying | YES | None
+  arod_collection_profit_center | character varying | YES | None
+  arod_collection_id | character varying | YES | None
+  arod_collection_date | timestamp without time zone | YES | None
+  arod_collection_customercode | character varying | YES | None
+  arod_collection_empcode | text | YES | None
+  arod_collection_pbccode | character varying | YES | None
+  arod_collection_empname | character varying | YES | None
+  arod_collection_userid | integer | YES | None
+  arod_collection_netar | integer | YES | None
+  arod_collection_legal | integer | YES | None
+  arod_collection_current_amount_no_overdue | integer | YES | None
+  arod_collection_0_30_overdue_bucket | integer | YES | None
+  arod_collection_31_60_overdue_bucket | integer | YES | None
+  arod_collection_61_90_overdue_bucket | integer | YES | None
+  arod_collection_91_120_overdue_bucket | integer | YES | None
+  arod_collection_121_180_overdue_bucket | integer | YES | None
+  arod_collection_181_365_overdue_bucket | integer | YES | None
+  arod_collection_greaterthan_one_year | integer | YES | None
+  arod_collection_greaterthan_two_year | integer | YES | None
+  arod_collection_greaterthan_three_year | integer | YES | None
+  arod_collection_totaloverduepercentage | integer | YES | None
+  arod_collection_totaloverdue | integer | YES | None
+  arod_collection_overduefrom_60_days_three_years | integer | YES | None
+  arod_collection_overduefrom_90_days_three_years | integer | YES | None
+  arod_collection_overduefrom_180_days_three_years | integer | YES | None
+  arod_collection_monthly_opening_ar | text | YES | None
+  arod_collection_collection_target | text | YES | None
+  arod_collection_total_collection | numeric | YES | None
+  arod_collection_against_amount_receivable_ar | text | YES | None
+  arod_collection_advanced_collection | numeric | YES | None
+  arod_collection_yesterday_collection | numeric | YES | None
+  arod_collection_noofchequebounce | text | YES | None
+  arod_collection_chequebouncevalue | text | YES | None
+  arod_collection_noofmonthodcount | integer | YES | None
+  arod_collection_uploadeddate | timestamp without time zone | YES | None
+  arod_collection_forwardod | integer | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: attendance_10records
+------------------------------
+  id | integer | NO | nextval('attendance_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  attendance_id | character varying | YES | None
+  attendance_userid | integer | YES | None
+  attendance_userloginid | character varying | YES | None
+  attendance_username | character varying | YES | None
+  attendance_reportingtoid | integer | YES | None
+  attendance_reportingtousername | character varying | YES | None
+  attendance_reportingtoname | character varying | YES | None
+  attendance_senior_managerid | integer | YES | None
+  attendance_seniormanagerusername | character varying | YES | None
+  attendance_seniormanagername | character varying | YES | None
+  attendance_zoneid | integer | YES | None
+  attendance_zone | character varying | YES | None
+  attendance_stateid | integer | YES | None
+  attendance_state | character varying | YES | None
+  attendance_branchid | integer | YES | None
+  attendance_branch | character varying | YES | None
+  attendance_districtid | integer | YES | None
+  attendance_district | character varying | YES | None
+  attendance_locationid | integer | YES | None
+  attendance_town | character varying | YES | None
+  attendance_dealerid | integer | YES | None
+  attendance_customercode | character varying | YES | None
+  attendance_outletchannelclassificationid | integer | YES | None
+  attendance_channel | character varying | YES | None
+  attendance_customername | character varying | YES | None
+  attendance_dealername | character varying | YES | None
+  attendance_attendancetypeid | integer | YES | None
+  attendance_attendancetype | character varying | YES | None
+  attendance_inserteddate | timestamp without time zone | YES | None
+  attendance_punchdate | timestamp without time zone | YES | None
+  attendance_timein | character varying | YES | None
+  attendance_location_address | text | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: branchmanagerpjpplan_10records
+------------------------------
+  id | integer | NO | nextval('branchmanagerpjpplan_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  branchmanagerpjpplan_pjpid | integer | YES | None
+  branchmanagerpjpplan_zone | character varying | YES | None
+  branchmanagerpjpplan_branch | character varying | YES | None
+  branchmanagerpjpplan_state | character varying | YES | None
+  branchmanagerpjpplan_district | character varying | YES | None
+  branchmanagerpjpplan_town | character varying | YES | None
+  branchmanagerpjpplan_channel | character varying | YES | None
+  branchmanagerpjpplan_outletbusinessclassificationname | character varying | YES | None
+  branchmanagerpjpplan_dealerid | integer | YES | None
+  branchmanagerpjpplan_customer | character varying | YES | None
+  branchmanagerpjpplan_customername | character varying | YES | None
+  branchmanagerpjpplan_dealername | character varying | YES | None
+  branchmanagerpjpplan_pjpcode | character varying | YES | None
+  branchmanagerpjpplan_userid | integer | YES | None
+  branchmanagerpjpplan_username | integer | YES | None
+  branchmanagerpjpplan_fullname | character varying | YES | None
+  branchmanagerpjpplan_reportingtoid | integer | YES | None
+  branchmanagerpjpplan_reportingtousername | integer | YES | None
+  branchmanagerpjpplan_reportingtoname | character varying | YES | None
+  branchmanagerpjpplan_reportingtousertype | character varying | YES | None
+  branchmanagerpjpplan_inserteddate | timestamp without time zone | YES | None
+  branchmanagerpjpplan_approved1 | integer | YES | None
+  branchmanagerpjpplan_approvalstatus1 | character varying | YES | None
+  branchmanagerpjpplan_remarks1 | character varying | YES | None
+  branchmanagerpjpplan_activestatus | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: branchmanagervisitdealer_10records
+------------------------------
+  id | integer | NO | nextval('branchmanagervisitdealer_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  branchmanagervisitdealer_id | integer | YES | None
+  branchmanagervisitdealer_zoneid | integer | YES | None
+  branchmanagervisitdealer_zone | character varying | YES | None
+  branchmanagervisitdealer_branchid | integer | YES | None
+  branchmanagervisitdealer_branch | character varying | YES | None
+  branchmanagervisitdealer_stateid | integer | YES | None
+  branchmanagervisitdealer_state | character varying | YES | None
+  branchmanagervisitdealer_districtid | integer | YES | None
+  branchmanagervisitdealer_district | character varying | YES | None
+  branchmanagervisitdealer_locationid | integer | YES | None
+  branchmanagervisitdealer_town | character varying | YES | None
+  branchmanagervisitdealer_dealerid | integer | YES | None
+  branchmanagervisitdealer_autocode | character varying | YES | None
+  branchmanagervisitdealer_customercode | character varying | YES | None
+  branchmanagervisitdealer_customername | character varying | YES | None
+  branchmanagervisitdealer_dealername | character varying | YES | None
+  branchmanagervisitdealer_outletchannelclassificationid | integer | YES | None
+  branchmanagervisitdealer_channel | character varying | YES | None
+  branchmanagervisitdealer_pjpid | integer | YES | None
+  branchmanagervisitdealer_pjpcode | character varying | YES | None
+  branchmanagervisitdealer_userid | integer | YES | None
+  branchmanagervisitdealer_userloginid | character varying | YES | None
+  branchmanagervisitdealer_username | character varying | YES | None
+  branchmanagervisitdealer_inserteddate | timestamp without time zone | YES | None
+  branchmanagervisitdealer_punchdate | timestamp without time zone | YES | None
+  branchmanagervisitdealer_timein | character varying | YES | None
+  branchmanagervisitdealer_timeout | character varying | YES | None
+  branchmanagervisitdealer_location_address | text | YES | None
+  branchmanagervisitdealer_kilometers | integer | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: channelpartnermaster_10records
+------------------------------
+  id | integer | NO | nextval('channelpartnermaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  channelpartnermaster_dealerid | integer | YES | None
+  channelpartnermaster_productid | character varying | YES | None
+  channelpartnermaster_regionid | integer | YES | None
+  channelpartnermaster_zone | character varying | YES | None
+  channelpartnermaster_branchid | integer | YES | None
+  channelpartnermaster_branch | character varying | YES | None
+  channelpartnermaster_stateid | integer | YES | None
+  channelpartnermaster_state | character varying | YES | None
+  channelpartnermaster_districtid | integer | YES | None
+  channelpartnermaster_district | character varying | YES | None
+  channelpartnermaster_locationid | integer | YES | None
+  channelpartnermaster_town | character varying | YES | None
+  channelpartnermaster_outletchannelclassificationid | integer | YES | None
+  channelpartnermaster_channel | character varying | YES | None
+  channelpartnermaster_customercode | character varying | YES | None
+  channelpartnermaster_customername | character varying | YES | None
+  channelpartnermaster_dealername | character varying | YES | None
+  channelpartnermaster_dealeraddress | character varying | YES | None
+  channelpartnermaster_pincode | text | YES | None
+  channelpartnermaster_businessclassificationid | integer | YES | None
+  channelpartnermaster_businessclassificationname | character varying | YES | None
+  channelpartnermaster_contactperson | character varying | YES | None
+  channelpartnermaster_dealertypeid | integer | YES | None
+  channelpartnermaster_dealertype | character varying | YES | None
+  channelpartnermaster_location_address | character varying | YES | None
+  channelpartnermaster_isactive | character varying | YES | None
+  channelpartnermaster_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: competitiondisplay_10records
+------------------------------
+  id | integer | NO | nextval('competitiondisplay_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  competitiondisplay_id | character varying | YES | None
+  competitiondisplay_zone | character varying | YES | None
+  competitiondisplay_state | character varying | YES | None
+  competitiondisplay_branch | character varying | YES | None
+  competitiondisplay_districtname | character varying | YES | None
+  competitiondisplay_locationid | integer | YES | None
+  competitiondisplay_town | character varying | YES | None
+  competitiondisplay_dealerids | integer | YES | None
+  competitiondisplay_customercode | character varying | YES | None
+  competitiondisplay_customername | character varying | YES | None
+  competitiondisplay_dealername | character varying | YES | None
+  competitiondisplay_userid | integer | YES | None
+  competitiondisplay_userloginid | character varying | YES | None
+  competitiondisplay_username | character varying | YES | None
+  competitiondisplay_companyid | integer | YES | None
+  competitiondisplay_companyname | character varying | YES | None
+  competitiondisplay_ref | integer | YES | None
+  competitiondisplay_wm | integer | YES | None
+  competitiondisplay_ac | integer | YES | None
+  competitiondisplay_led | integer | YES | None
+  competitiondisplay_isactive | integer | YES | None
+  competitiondisplay_remarks | text | YES | None
+  competitiondisplay_punchdatetime | timestamp without time zone | YES | None
+  competitiondisplay_inserteddate | timestamp without time zone | YES | None
+  competitiondisplay_usertype | integer | YES | None
+  competitiondisplay_reportingto | integer | YES | None
+  competitiondisplay_reportingtousername | character varying | YES | None
+  competitiondisplay_reportingtoname | character varying | YES | None
+  competitiondisplay_seniormanagerid | integer | YES | None
+  competitiondisplay_seniormanagerusername | character varying | YES | None
+  competitiondisplay_seniormanagername | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: displaydata_10records
+------------------------------
+  id | integer | NO | nextval('displaydata_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  displaydata_zone | character varying | YES | None
+  displaydata_state | character varying | YES | None
+  displaydata_branch | character varying | YES | None
+  displaydata_district | character varying | YES | None
+  displaydata_town | character varying | YES | None
+  displaydata_customercode | character varying | YES | None
+  displaydata_customername | character varying | YES | None
+  displaydata_dealername | character varying | YES | None
+  displaydata_channel | character varying | YES | None
+  displaydata_userid | integer | YES | None
+  displaydata_userloginid | character varying | YES | None
+  displaydata_username | character varying | YES | None
+  displaydata_reportingto | integer | YES | None
+  displaydata_reportingtocode | character varying | YES | None
+  displaydata_asmid | text | YES | None
+  displaydata_pbccode | text | YES | None
+  displaydata_reportingtoname | character varying | YES | None
+  displaydata_seniormanagerid | integer | YES | None
+  displaydata_seniormanagercode | integer | YES | None
+  displaydata_seniormanagerusername | character varying | YES | None
+  displaydata_product | character varying | YES | None
+  displaydata_productcode | character varying | YES | None
+  displaydata_classificationname | character varying | YES | None
+  displaydata_classificationcode | character varying | YES | None
+  displaydata_skumodelid | integer | YES | None
+  displaydata_skumodelno | character varying | YES | None
+  displaydata_skumaterialcode | character varying | YES | None
+  displaydata_modelcategory | character varying | YES | None
+  displaydata_quantity | integer | YES | None
+  displaydata_isactive | character varying | YES | None
+  displaydata_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: employeemaster_10records
+------------------------------
+  id | integer | NO | nextval('employeemaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  employeemaster_userloginid | character varying | YES | None
+  employeemaster_username | character varying | YES | None
+  employeemaster_zone | character varying | YES | None
+  employeemaster_state | character varying | YES | None
+  employeemaster_branch | character varying | YES | None
+  employeemaster_city | character varying | YES | None
+  employeemaster_address | character varying | YES | None
+  employeemaster_pincode | integer | YES | None
+  employeemaster_email | character varying | YES | None
+  employeemaster_usertype | character varying | YES | None
+  employeemaster_pbccode | character varying | YES | None
+  employeemaster_isactive | character varying | YES | None
+  employeemaster_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: haier_katonic_employee_mapper_10records
+------------------------------
+  id | integer | NO | nextval('haier_katonic_employee_mapper_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  employeemaster_userloginid | character varying | YES | None
+  employeemaster_email | character varying | YES | None
+  employeemaster_branch | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: pendingorder_outbound_delivery_obd_10records
+------------------------------
+  id | integer | NO | nextval('pendingorder_outbound_delivery_obd_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellin_pendingorder_product | character varying | YES | None
+  sellin_pendingorder_obd_outbound_delivery_number | character varying | YES | None
+  sellin_pendingorder_materialdescription | character varying | YES | None
+  sellin_pendingorder_plantcode | integer | YES | None
+  sellin_pendingorder_deliveryqty | integer | YES | None
+  sellin_pendingorder_storelocation | character varying | YES | None
+  sellin_pendingorder_obddate | timestamp without time zone | YES | None
+  sellin_pendingorder_basevalue | character varying | YES | None
+  sellin_pendingorder_salesordertype | character varying | YES | None
+  sellin_pendingorder_customername | character varying | YES | None
+  sellin_pendingorder_customercode | character varying | YES | None
+  sellin_pendingorder_skumaterialno | character varying | YES | None
+  sellin_pendingorder_inserteddate | timestamp without time zone | YES | None
+  sellin_pendingorder_salesoffice | integer | YES | None
+  sellin_pendingorder_salesofficename | character varying | YES | None
+  sellin_pendingorder_branch | character varying | YES | None
+  sellin_pendingorder_virtualbranch | character varying | YES | None
+  sellin_pendingorder_state | character varying | YES | None
+  sellin_pendingorder_zone | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: pjpplan_10records
+------------------------------
+  id | integer | NO | nextval('pjpplan_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  pjpplan_zone | character varying | YES | None
+  pjpplan_branch | character varying | YES | None
+  pjpplan_state | character varying | YES | None
+  pjpplan_district | character varying | YES | None
+  pjpplan_town | character varying | YES | None
+  pjpplan_channel | character varying | YES | None
+  pjpplan_outletbusinessclassification | character varying | YES | None
+  pjpplan_dealerid | integer | YES | None
+  pjpplan_sapcode | character varying | YES | None
+  pjpplan_customername | character varying | YES | None
+  pjpplan_dealername | character varying | YES | None
+  pjpplan_pjpcode | character varying | YES | None
+  pjpplan_userid | integer | YES | None
+  pjpplan_userloginid | character varying | YES | None
+  pjpplan_username | character varying | YES | None
+  pjpplan_reportingtopbccode | character varying | YES | None
+  pjpplan_reportingtoname | character varying | YES | None
+  pjpplan_seniormanagername | character varying | YES | None
+  pjpplan_visitdate | timestamp without time zone | YES | None
+  pjpplan_reportingmanagerapprovalstatus | character varying | YES | None
+  pjpplan_reportingmanagerremark | character varying | YES | None
+  pjpplan_seniormanagerapprovalstatus | character varying | YES | None
+  pjpplan_seniormanagerremark | character varying | YES | None
+  pjpplan_pjpactivestatus | character varying | YES | None
+  pjpplan_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: productdisplaytarget_10records
+------------------------------
+  id | integer | NO | nextval('productdisplaytarget_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  productdisplaytarget_id | integer | YES | None
+  productdisplaytarget_targetmonth | character varying | YES | None
+  productdisplaytarget_zone | character varying | YES | None
+  productdisplaytarget_branch | character varying | YES | None
+  productdisplaytarget_state | character varying | YES | None
+  productdisplaytarget_district | character varying | YES | None
+  productdisplaytarget_town | character varying | YES | None
+  productdisplaytarget_dealerid | integer | YES | None
+  productdisplaytarget_customercode | character varying | YES | None
+  productdisplaytarget_customername | character varying | YES | None
+  productdisplaytarget_dealername | character varying | YES | None
+  productdisplaytarget_channel | character varying | YES | None
+  productdisplaytarget_isdcode | character varying | YES | None
+  productdisplaytarget_isdname | character varying | YES | None
+  productdisplaytarget_bmecode | character varying | YES | None
+  productdisplaytarget_bmename | character varying | YES | None
+  productdisplaytarget_soccode | character varying | YES | None
+  productdisplaytarget_socname | character varying | YES | None
+  productdisplaytarget_asmcode | character varying | YES | None
+  productdisplaytarget_asmname | character varying | YES | None
+  productdisplaytarget_ce42less | integer | YES | None
+  productdisplaytarget_ce4243 | integer | YES | None
+  productdisplaytarget_ce50above | integer | YES | None
+  productdisplaytarget_cetotal | integer | YES | None
+  productdisplaytarget_refsbs | integer | YES | None
+  productdisplaytarget_reftm | integer | YES | None
+  productdisplaytarget_refbmr | integer | YES | None
+  productdisplaytarget_refdc | integer | YES | None
+  productdisplaytarget_reftotal | integer | YES | None
+  productdisplaytarget_wmfl | integer | YES | None
+  productdisplaytarget_wmtl | integer | YES | None
+  productdisplaytarget_wmsawm | integer | YES | None
+  productdisplaytarget_wmtotal | integer | YES | None
+  productdisplaytarget_acinverter | integer | YES | None
+  productdisplaytarget_acfixedspeed | integer | YES | None
+  productdisplaytarget_acwac | integer | YES | None
+  productdisplaytarget_actotal | integer | YES | None
+  productdisplaytarget_df | integer | YES | None
+  productdisplaytarget_dftotal | integer | YES | None
+  productdisplaytarget_mwo | integer | YES | None
+  productdisplaytarget_mwototal | integer | YES | None
+  productdisplaytarget_ka | integer | YES | None
+  productdisplaytarget_katotal | integer | YES | None
+  productdisplaytarget_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: productmodel_10records
+------------------------------
+  id | integer | NO | nextval('productmodel_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  productmodel_skumodelid | integer | YES | None
+  productmodel_productid | integer | YES | None
+  productmodel_product | character varying | YES | None
+  productmodel_productcode | character varying | YES | None
+  productmodel_subsegmentid | integer | YES | None
+  productmodel_subsegmentname | character varying | YES | None
+  productmodel_skumodelno | character varying | YES | None
+  productmodel_skumaterialcode | character varying | YES | None
+  productmodel_segmentid | integer | YES | None
+  productmodel_segment | character varying | YES | None
+  productmodel_classificationcode | character varying | YES | None
+  productmodel_competitionclassificationcode | character varying | YES | None
+  productmodel_classificationtypeid | text | YES | None
+  productmodel_classificationtypecode | text | YES | None
+  productmodel_modeltype | integer | YES | None
+  productmodel_modeltypes | character varying | YES | None
+  productmodel_modelcategoryid | integer | YES | None
+  productmodel_modelcategory | character varying | YES | None
+  productmodel_isactive | character varying | YES | None
+  productmodel_inserteddate | timestamp without time zone | YES | None
+  productmodel_emailid | text | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: productsaletarget_10records
+------------------------------
+  id | integer | NO | nextval('productsaletarget_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  productsaletarget_targetmonth | character varying | YES | None
+  productsaletarget_dealerid | integer | YES | None
+  productsaletarget_dealername | character varying | YES | None
+  productsaletarget_username | character varying | YES | None
+  productsaletarget_userloginid | character varying | YES | None
+  productsaletarget_ac | integer | YES | None
+  productsaletarget_cac | integer | YES | None
+  productsaletarget_ce | integer | YES | None
+  productsaletarget_df | integer | YES | None
+  productsaletarget_mwo | integer | YES | None
+  productsaletarget_ref | integer | YES | None
+  productsaletarget_wh | integer | YES | None
+  productsaletarget_wm | integer | YES | None
+  productsaletarget_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: regionalsalesofficerpjpplan_unplanned_10records
+------------------------------
+  id | integer | NO | nextval('regionalsalesofficerpjpplan_unplanned_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  regionalsalesofficerpjpplan_unplanned_zone | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_branch | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_state | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_district | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_townname | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_dealername | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_userloginid | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_reportingto | integer | YES | None
+  regionalsalesofficerpjpplan_unplanned_reportingtoname | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_visitdate | timestamp without time zone | YES | None
+  regionalsalesofficerpjpplan_unplanned_approved | integer | YES | None
+  regionalsalesofficerpjpplan_unplanned_approvalstatus | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_remarks | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_isactive | integer | YES | None
+  regionalsalesofficerpjpplan_unplanned_activestatus | character varying | YES | None
+  regionalsalesofficerpjpplan_unplanned_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: regionalsalesofficervisitplan_10records
+------------------------------
+  id | integer | NO | nextval('regionalsalesofficervisitplan_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  regionalsalesofficervisitplan_id | character varying | YES | None
+  regionalsalesofficervisitplan_zone | character varying | YES | None
+  regionalsalesofficervisitplan_branch | character varying | YES | None
+  regionalsalesofficervisitplan_state | character varying | YES | None
+  regionalsalesofficervisitplan_district | character varying | YES | None
+  regionalsalesofficervisitplan_town | character varying | YES | None
+  regionalsalesofficervisitplan_dealerid | integer | YES | None
+  regionalsalesofficervisitplan_autocode | character varying | YES | None
+  regionalsalesofficervisitplan_customercode | character varying | YES | None
+  regionalsalesofficervisitplan_customername | character varying | YES | None
+  regionalsalesofficervisitplan_dealername | character varying | YES | None
+  regionalsalesofficervisitplan_channel | character varying | YES | None
+  regionalsalesofficervisitplan_pjpid | character varying | YES | None
+  regionalsalesofficervisitplan_pjpcode | character varying | YES | None
+  regionalsalesofficervisitplan_userid | integer | YES | None
+  regionalsalesofficervisitplan_username | character varying | YES | None
+  regionalsalesofficervisitplan_fullname | character varying | YES | None
+  regionalsalesofficervisitplan_reportingtousername | integer | YES | None
+  regionalsalesofficervisitplan_reportingtopbccode | character varying | YES | None
+  regionalsalesofficervisitplan_reportingtoname | character varying | YES | None
+  regionalsalesofficervisitplan_seniormanagerusername | integer | YES | None
+  regionalsalesofficervisitplan_seniormanagername | character varying | YES | None
+  regionalsalesofficervisitplan_inserteddate | timestamp without time zone | YES | None
+  regionalsalesofficervisitplan_kilometer | integer | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: salestargetmaster_10records
+------------------------------
+  id | integer | NO | nextval('salestargetmaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  salestargetmaster_id | integer | YES | None
+  salestargetmaster_targetmonth | character varying | YES | None
+  salestargetmaster_userid | integer | YES | None
+  salestargetmaster_username | character varying | YES | None
+  salestargetmaster_userloginid | character varying | YES | None
+  salestargetmaster_dealerid | text | YES | None
+  salestargetmaster_dealername | text | YES | None
+  salestargetmaster_productid | integer | YES | None
+  salestargetmaster_product | character varying | YES | None
+  salestargetmaster_classificationtypeid | integer | YES | None
+  salestargetmaster_classificationcode | character varying | YES | None
+  salestargetmaster_quantity | integer | YES | None
+  salestargetmaster_value | text | YES | None
+  salestargetmaster_insertedby | integer | YES | None
+  salestargetmaster_inserteddate | timestamp without time zone | YES | None
+  salestargetmaster_updatedby | integer | YES | None
+  salestargetmaster_updatedon | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sell_thru_distributorstock_10records
+------------------------------
+  id | integer | NO | nextval('sell_thru_distributorstock_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sell_thru_distributorstock_distributoruid | character varying | YES | None
+  sell_thru_distributorstock_customercode | character varying | YES | None
+  sell_thru_distributorstock_customername | character varying | YES | None
+  sell_thru_distributorstock_zonecode | character varying | YES | None
+  sell_thru_distributorstock_zone | character varying | YES | None
+  sell_thru_distributorstock_branchcode | character varying | YES | None
+  sell_thru_distributorstock_branch | character varying | YES | None
+  sell_thru_distributorstock_statecode | integer | YES | None
+  sell_thru_distributorstock_state | character varying | YES | None
+  sell_thru_distributorstock_districtcode | integer | YES | None
+  sell_thru_distributorstock_district | character varying | YES | None
+  sell_thru_distributorstock_towncode | integer | YES | None
+  sell_thru_distributorstock_town | character varying | YES | None
+  sell_thru_distributorstock_channelclassificationcode | text | YES | None
+  sell_thru_distributorstock_channel | text | YES | None
+  sell_thru_distributorstock_bmcode | integer | YES | None
+  sell_thru_distributorstock_bmname | character varying | YES | None
+  sell_thru_distributorstock_asmcode | integer | YES | None
+  sell_thru_distributorstock_asmname | character varying | YES | None
+  sell_thru_distributorstock_skumaterialcode | character varying | YES | None
+  sell_thru_distributorstock_itemname | character varying | YES | None
+  sell_thru_distributorstock_productcode | character varying | YES | None
+  sell_thru_distributorstock_segment | character varying | YES | None
+  sell_thru_distributorstock_availableqty | integer | YES | None
+  sell_thru_distributorstock_dmsstatus | character varying | YES | None
+  sell_thru_distributorstock_servermodifiedtime | timestamp without time zone | YES | None
+  sell_thru_distributorstock_skumodelno | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sell_thru_salesorder_10records
+------------------------------
+  id | integer | NO | nextval('sell_thru_salesorder_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sell_thru_salesorder_salesordernumber | character varying | YES | None
+  sell_thru_salesorder_serialno | character varying | YES | None
+  sell_thru_salesorder_orderdate | timestamp without time zone | YES | None
+  sell_thru_salesorder_month | character varying | YES | None
+  sell_thru_salesorder_channel | character varying | YES | None
+  sell_thru_salesorder_billing_point | character varying | YES | None
+  sell_thru_salesorder_distributoruid | character varying | YES | None
+  sell_thru_salesorder_customercode | character varying | YES | None
+  sell_thru_salesorder_customername | character varying | YES | None
+  sell_thru_salesorder_zonecode | character varying | YES | None
+  sell_thru_salesorder_branchcode | character varying | YES | None
+  sell_thru_salesorder_branch | character varying | YES | None
+  sell_thru_salesorder_retailercode | character varying | YES | None
+  sell_thru_salesorder_retailername | character varying | YES | None
+  sell_thru_salesorder_partyaddress | character varying | YES | None
+  sell_thru_salesorder_partygstin | character varying | YES | None
+  sell_thru_salesorder_towncode | integer | YES | None
+  sell_thru_salesorder_town | character varying | YES | None
+  sell_thru_salesorder_districtcode | integer | YES | None
+  sell_thru_salesorder_district | character varying | YES | None
+  sell_thru_salesorder_statecode | integer | YES | None
+  sell_thru_salesorder_state | character varying | YES | None
+  sell_thru_salesorder_pincode | integer | YES | None
+  sell_thru_salesorder_match | character varying | YES | None
+  sell_thru_salesorder_asmcode | integer | YES | None
+  sell_thru_salesorder_asmname | character varying | YES | None
+  sell_thru_salesorder_rsocode | character varying | YES | None
+  sell_thru_salesorder_rsoname | character varying | YES | None
+  sell_thru_salesorder_rsopbccode | text | YES | None
+  sell_thru_salesorder_isdcode | text | YES | None
+  sell_thru_salesorder_isdname | text | YES | None
+  sell_thru_salesorder_skumaterialcode | character varying | YES | None
+  sell_thru_salesorder_productcode | character varying | YES | None
+  sell_thru_salesorder_segment | character varying | YES | None
+  sell_thru_salesorder_itemname | character varying | YES | None
+  sell_thru_salesorder_salesthru_quantity | integer | YES | None
+  sell_thru_salesorder_focqty | integer | YES | None
+  sell_thru_salesorder_price | character varying | YES | None
+  sell_thru_salesorder_salesthru_amount | character varying | YES | None
+  sell_thru_salesorder_totaldiscount | numeric | YES | None
+  sell_thru_salesorder_totaltax | character varying | YES | None
+  sell_thru_salesorder_netamount | character varying | YES | None
+  sell_thru_salesorder_lastsalestran | text | YES | None
+  sell_thru_salesorder_mtd | text | YES | None
+  sell_thru_salesorder_dmsstatus | character varying | YES | None
+  sell_thru_salesorder_servermodifiedtime | timestamp without time zone | YES | None
+  sell_thru_salesorder_year | integer | YES | None
+  sell_thru_salesorder_skumodelno | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sell_thru_stockaging_10records
+------------------------------
+  id | integer | NO | nextval('sell_thru_stockaging_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sell_thru_stockaging_distributoruid | character varying | YES | None
+  sell_thru_stockaging_customercode | character varying | YES | None
+  sell_thru_stockaging_customername | character varying | YES | None
+  sell_thru_stockaging_zonecode | character varying | YES | None
+  sell_thru_stockaging_zone | character varying | YES | None
+  sell_thru_stockaging_branchcode | character varying | YES | None
+  sell_thru_stockaging_branch | character varying | YES | None
+  sell_thru_stockaging_statecode | integer | YES | None
+  sell_thru_stockaging_state | character varying | YES | None
+  sell_thru_stockaging_districtcode | integer | YES | None
+  sell_thru_stockaging_district | character varying | YES | None
+  sell_thru_stockaging_towncode | integer | YES | None
+  sell_thru_stockaging_town | character varying | YES | None
+  sell_thru_stockaging_channelclassificationcode | text | YES | None
+  sell_thru_stockaging_channel | text | YES | None
+  sell_thru_stockaging_bmcode | integer | YES | None
+  sell_thru_stockaging_bmname | character varying | YES | None
+  sell_thru_stockaging_asmcode | integer | YES | None
+  sell_thru_stockaging_asmname | character varying | YES | None
+  sell_thru_stockaging_skumaterialcode | character varying | YES | None
+  sell_thru_stockaging_itemname | character varying | YES | None
+  sell_thru_stockaging_productcode | character varying | YES | None
+  sell_thru_stockaging_segment | character varying | YES | None
+  sell_thru_stockaging_serialnumber | character varying | YES | None
+  sell_thru_stockaging_receiveddate | timestamp without time zone | YES | None
+  sell_thru_stockaging_ageingindays | integer | YES | None
+  sell_thru_stockaging_buyprice | integer | YES | None
+  sell_thru_stockaging_sellprice | character varying | YES | None
+  sell_thru_stockaging_mrp | integer | YES | None
+  sell_thru_stockaging_dmsstatus | character varying | YES | None
+  sell_thru_stockaging_servermodifiedtime | timestamp without time zone | YES | None
+  sell_thru_stockaging_quantity | integer | YES | None
+  sell_thru_stockaging_skumodelno | character varying | YES | None
+  sell_thru_stockaging_ageing_bucket | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellin_branchtarget_10records
+------------------------------
+  id | integer | NO | nextval('sellin_branchtarget_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellin_branchtarget_zone | character varying | YES | None
+  sellin_branchtarget_emccodensh | character varying | YES | None
+  sellin_branchtarget_emccodezone | character varying | YES | None
+  sellin_branchtarget_branch | character varying | YES | None
+  sellin_branchtarget_pbcbranch | character varying | YES | None
+  sellin_branchtarget_emccodebranch | character varying | YES | None
+  sellin_branchtarget_state | character varying | YES | None
+  sellin_branchtarget_emccodestate | character varying | YES | None
+  sellin_branchtarget_product | character varying | YES | None
+  sellin_branchtarget_segment | character varying | YES | None
+  sellin_branchtarget_series | text | YES | None
+  sellin_branchtarget_sub_segment | character varying | YES | None
+  sellin_branchtarget_skumaterialcode | text | YES | None
+  sellin_branchtarget_skumodelno | character varying | YES | None
+  sellin_branchtarget_capacityscreensize | character varying | YES | None
+  sellin_branchtarget_starrating | character varying | YES | None
+  sellin_branchtarget_ishighend | character varying | YES | None
+  sellin_branchtarget_janqty | numeric | YES | None
+  sellin_branchtarget_jannsrtarget | numeric | YES | None
+  sellin_branchtarget_febqty | numeric | YES | None
+  sellin_branchtarget_febnsrtarget | numeric | YES | None
+  sellin_branchtarget_marqty | numeric | YES | None
+  sellin_branchtarget_marnsrtarget | numeric | YES | None
+  sellin_branchtarget_aprqty | numeric | YES | None
+  sellin_branchtarget_aprnsrtarget | numeric | YES | None
+  sellin_branchtarget_mayqty | numeric | YES | None
+  sellin_branchtarget_maynsrtarget | numeric | YES | None
+  sellin_branchtarget_junqty | numeric | YES | None
+  sellin_branchtarget_junnsrtarget | numeric | YES | None
+  sellin_branchtarget_julqty | numeric | YES | None
+  sellin_branchtarget_julnsrtarget | numeric | YES | None
+  sellin_branchtarget_augqty | numeric | YES | None
+  sellin_branchtarget_augnsrtarget | numeric | YES | None
+  sellin_branchtarget_sepqty | numeric | YES | None
+  sellin_branchtarget_sepnsrtarget | numeric | YES | None
+  sellin_branchtarget_octqty | numeric | YES | None
+  sellin_branchtarget_octnsrtarget | numeric | YES | None
+  sellin_branchtarget_novqty | numeric | YES | None
+  sellin_branchtarget_novnsrtarget | numeric | YES | None
+  sellin_branchtarget_decqty | numeric | YES | None
+  sellin_branchtarget_decnsrtarget | numeric | YES | None
+  sellin_branchtarget_hilqty | numeric | YES | None
+  sellin_branchtarget_hilnsrtarget | numeric | YES | None
+  sellin_branchtarget_year | integer | YES | None
+  sellin_branchtarget_ishighend1 | integer | YES | None
+  sellin_branchtarget_branchstatus | integer | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellin_customermaster_10records
+------------------------------
+  id | integer | NO | nextval('sellin_customermaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellin_customermaster_id | integer | YES | None
+  sellin_customermaster_companycode | integer | YES | None
+  sellin_customermaster_customercode | character varying | YES | None
+  sellin_customermaster_customername | character varying | YES | None
+  sellin_customermaster_salesoffice | character varying | YES | None
+  sellin_customermaster_salesgroup | integer | YES | None
+  sellin_customermaster_customergroup | integer | YES | None
+  sellin_customermaster_customergroupdesc | character varying | YES | None
+  sellin_customermaster_deliveringplant | character varying | YES | None
+  sellin_customermaster_deliveringplantdescription | text | YES | None
+  sellin_customermaster_accountgroup | integer | YES | None
+  sellin_customermaster_accountgroupdescription | text | YES | None
+  sellin_customermaster_sppartner | character varying | YES | None
+  sellin_customermaster_distributionchannel | integer | YES | None
+  sellin_customermaster_soldtocustomer | character varying | YES | None
+  sellin_customermaster_paymentterms | integer | YES | None
+  sellin_customermaster_paytermsdescriptions | text | YES | None
+  sellin_customermaster_customername2 | text | YES | None
+  sellin_customermaster_postalcode | integer | YES | None
+  sellin_customermaster_city | character varying | YES | None
+  sellin_customermaster_country | character varying | YES | None
+  sellin_customermaster_regioncode | integer | YES | None
+  sellin_customermaster_zone | character varying | YES | None
+  sellin_customermaster_salesofficedesc | character varying | YES | None
+  sellin_customermaster_salesdistrict | character varying | YES | None
+  sellin_customermaster_insertdate | text | YES | None
+  sellin_customermaster_updatedate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellin_materialmaster_10records
+------------------------------
+  id | integer | NO | nextval('sellin_materialmaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellin_materialmaster_plantname | character varying | YES | None
+  sellin_materialmaster_plant | integer | YES | None
+  sellin_materialmaster_salesorganization | integer | YES | None
+  sellin_materialmaster_skumaterialno | character varying | YES | None
+  sellin_materialmaster_materialdescription | character varying | YES | None
+  sellin_materialmaster_baseunitofmeasure | character varying | YES | None
+  sellin_materialmaster_materialtype | character varying | YES | None
+  sellin_materialmaster_materialgroup | character varying | YES | None
+  sellin_materialmaster_matgroupdescription | character varying | YES | None
+  sellin_materialmaster_crossplantmaterialstatus | text | YES | None
+  sellin_materialmaster_dv | integer | YES | None
+  sellin_materialmaster_product | character varying | YES | None
+  sellin_materialmaster_oldmaterialnumbercode | character varying | YES | None
+  sellin_materialmaster_grossweight | numeric | YES | None
+  sellin_materialmaster_weightunit | character varying | YES | None
+  sellin_materialmaster_netweight | numeric | YES | None
+  sellin_materialmaster_volume | numeric | YES | None
+  sellin_materialmaster_volumeunit | character varying | YES | None
+  sellin_materialmaster_size_dimensions | character varying | YES | None
+  sellin_materialmaster_pagenumberofdocument | integer | YES | None
+  sellin_materialmaster_pageformatofdocument | integer | YES | None
+  sellin_materialmaster_numberofsheets | integer | YES | None
+  sellin_materialmaster_basicmaterial | character varying | YES | None
+  sellin_materialmaster_purchasinggroup | integer | YES | None
+  sellin_materialmaster_descriptionofpurchasinggroup | character varying | YES | None
+  sellin_materialmaster_flagmaterial | text | YES | None
+  sellin_materialmaster_ean_upc | text | YES | None
+  sellin_materialmaster_hsn_code | character varying | YES | None
+  sellin_materialmaster_numberofmanufacturer | integer | YES | None
+  sellin_materialmaster_factory | character varying | YES | None
+  sellin_materialmaster_createdon | character varying | YES | None
+  sellin_materialmaster_profitcenter | character varying | YES | None
+  sellin_materialmaster_profitcenterdescription | character varying | YES | None
+  sellin_materialmaster_valuationclass | integer | YES | None
+  sellin_materialmaster_movingaverageprice | character varying | YES | None
+  sellin_materialmaster_currencykey | character varying | YES | None
+  sellin_materialmaster_priceunit | integer | YES | None
+  sellin_materialmaster_brand | integer | YES | None
+  sellin_materialmaster_branddescription | character varying | YES | None
+  sellin_materialmaster_logistichandlinggrp | text | YES | None
+  sellin_materialmaster_description | text | YES | None
+  sellin_materialmaster_itemcategorygroup | character varying | YES | None
+  sellin_materialmaster_materialpricinggroup | text | YES | None
+  sellin_materialmaster_externalmaterialgroup | character varying | YES | None
+  sellin_materialmaster_materialgroup1 | integer | YES | None
+  sellin_materialmaster_materialgroup1description | character varying | YES | None
+  sellin_materialmaster_materialgroup3 | character varying | YES | None
+  sellin_materialmaster_materialgroup3description | character varying | YES | None
+  sellin_materialmaster_materialgroup4 | character varying | YES | None
+  sellin_materialmaster_materialgroup4description | character varying | YES | None
+  sellin_materialmaster_materialgroup5 | text | YES | None
+  sellin_materialmaster_materialgroup5description | text | YES | None
+  sellin_materialmaster_customermaterialcode | text | YES | None
+  sellin_materialmaster_categorydescription | text | YES | None
+  sellin_materialmaster_segmentdescription | text | YES | None
+  sellin_materialmaster_productcat | text | YES | None
+  sellin_materialmaster_segment | text | YES | None
+  sellin_materialmaster_segmentforppt | text | YES | None
+  sellin_materialmaster_hiend | text | YES | None
+  sellin_materialmaster_hiendforfts | text | YES | None
+  sellin_materialmaster_smart | text | YES | None
+  sellin_materialmaster_productimage | text | YES | None
+  sellin_materialmaster_producturl | text | YES | None
+  sellin_materialmaster_isactive | character varying | YES | None
+  sellin_materialmaster_isdeleted | character varying | YES | None
+  sellin_materialmaster_createdate | timestamp without time zone | YES | None
+  sellin_materialmaster_modifieddate | timestamp without time zone | YES | None
+  sellin_materialmaster_deleteddate | text | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellin_primary_sales
+------------------------------
+  id | integer | NO | nextval('sellin_primary_sales_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellin_primary_sales_billingdate | timestamp without time zone | YES | None
+  sellin_primary_sales_plantdesc | character varying | YES | None
+  sellin_primary_sales_salesofficename | character varying | YES | None
+  sellin_primary_sales_product | character varying | YES | None
+  sellin_primary_sales_skumodelno | character varying | YES | None
+  sellin_primary_sales_customercode | character varying | YES | None
+  sellin_primary_sales_customername | character varying | YES | None
+  sellin_primary_sales_payer | character varying | YES | None
+  sellin_primary_sales_payername | character varying | YES | None
+  sellin_primary_sales_sellinquantity | integer | YES | None
+  sellin_primary_sales_basicprice | integer | YES | None
+  sellin_primary_sales_sellinamount | integer | YES | None
+  sellin_primary_sales_plant | integer | YES | None
+  sellin_primary_sales_customergroup | integer | YES | None
+  sellin_primary_sales_poddate | timestamp without time zone | YES | None
+  sellin_primary_sales_podstatus | character varying | YES | None
+  sellin_primary_sales_salesofficecode | integer | YES | None
+  sellin_primary_sales_billtype | integer | YES | None
+  sellin_primary_sales_cgst | integer | YES | None
+  sellin_primary_sales_sgst | integer | YES | None
+  sellin_primary_sales_igst | integer | YES | None
+  sellin_primary_sales_ugst | integer | YES | None
+  sellin_primary_sales_taxratepercentage | integer | YES | None
+  sellin_primary_sales_regiondesc | text | YES | None
+  sellin_primary_sales_orderreasondesc | character varying | YES | None
+  sellin_primary_sales_storagelocation | character varying | YES | None
+  sellin_primary_sales_storagelocationdesc | character varying | YES | None
+  sellin_primary_sales_skumaterialcode | character varying | YES | None
+  sellin_primary_sales_channel | character varying | YES | None
+  sellin_primary_sales_disconinv | integer | YES | None
+  sellin_primary_sales_ponumber | character varying | YES | None
+  sellin_primary_sales_postalcodesoldto | integer | YES | None
+  sellin_primary_sales_district | text | YES | None
+  sellin_primary_sales_unitsellingprice | integer | YES | None
+  sellin_primary_sales_productcost | integer | YES | None
+  sellin_primary_sales_materialdesc | integer | YES | None
+  sellin_primary_sales_segment | character varying | YES | None
+  sellin_primary_sales_subsegment | character varying | YES | None
+  sellin_primary_sales_def | text | YES | None
+  sellin_primary_sales_date | timestamp without time zone | YES | None
+  sellin_primary_sales_podval | character varying | YES | None
+  sellin_primary_sales_qty | integer | YES | None
+  sellin_primary_sales_netsalesrevenue | integer | YES | None
+  sellin_primary_sales_finalbranchold | character varying | YES | None
+  sellin_primary_sales_productcode | character varying | YES | None
+  sellin_primary_sales_zone | character varying | YES | None
+  sellin_primary_sales_moderntrade | character varying | YES | None
+  sellin_primary_sales_userid | integer | YES | None
+  sellin_primary_sales_amcode | character varying | YES | None
+  sellin_primary_sales_hiend | character varying | YES | None
+  sales_primary_sales_igst | character varying | YES | None
+  sellin_primary_sales_classification | character varying | YES | None
+  sellin_primary_sales_classificationcode | character varying | YES | None
+  sellin_primary_sales_competitionclassificationcode | character varying | YES | None
+  sellin_primary_sales_classificationtypecode | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellout_10records
+------------------------------
+  id | integer | NO | nextval('sellout_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sellout_id | character varying | YES | None
+  sellout_zone | character varying | YES | None
+  sellout_state | character varying | YES | None
+  sellout_branch | character varying | YES | None
+  sellout_district | character varying | YES | None
+  sellout_town | character varying | YES | None
+  sellout_customercode | character varying | YES | None
+  sellout_customername | character varying | YES | None
+  sellout_dealername | character varying | YES | None
+  sellout_channel | character varying | YES | None
+  sellout_userloginid | character varying | YES | None
+  sellout_username | character varying | YES | None
+  sellout_product | character varying | YES | None
+  sellout_productcode | character varying | YES | None
+  sellout_sapproductname | character varying | YES | None
+  sellout_sapproductcode | character varying | YES | None
+  sellout_subproductname | character varying | YES | None
+  sellout_skumodelno | character varying | YES | None
+  sellout_skumaterialcode | character varying | YES | None
+  sellout_segment | character varying | YES | None
+  sellout_segmentcode | character varying | YES | None
+  sellout_sapsegmant | text | YES | None
+  sellout_range | character varying | YES | None
+  sellout_saletype | character varying | YES | None
+  sellout_quantity | integer | YES | None
+  sellout_amount | integer | YES | None
+  sellout_serialno | character varying | YES | None
+  sellout_inserteddate | timestamp without time zone | YES | None
+  sellout_usertype | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: sellthru_grn_goods_received_notes_10records
+------------------------------
+  id | integer | NO | nextval('sellthru_grn_goods_received_notes_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  sell_thru_grn_distributoruid | character varying | YES | None
+  sell_thru_grn_customercode | character varying | YES | None
+  sell_thru_grn_customername | character varying | YES | None
+  sell_thru_grn_zonecode | character varying | YES | None
+  sell_thru_grn_zone | character varying | YES | None
+  sell_thru_grn_branchcode | character varying | YES | None
+  sell_thru_grn_branch | character varying | YES | None
+  sell_thru_grn_statecode | integer | YES | None
+  sell_thru_grn_state | character varying | YES | None
+  sell_thru_grn_districtcode | integer | YES | None
+  sell_thru_grn_district | character varying | YES | None
+  sell_thru_grn_towncode | integer | YES | None
+  sell_thru_grn_town | character varying | YES | None
+  sell_thru_grn_channelclassificationcode | text | YES | None
+  sell_thru_grn_channel | text | YES | None
+  sell_thru_grn_bmcode | integer | YES | None
+  sell_thru_grn_bmname | character varying | YES | None
+  sell_thru_grn_asmcode | integer | YES | None
+  sell_thru_grn_asmname | character varying | YES | None
+  sell_thru_grn_invoicenumber | character varying | YES | None
+  sell_thru_grn_invoicedate | timestamp without time zone | YES | None
+  sell_thru_grn_goods_received_status | character varying | YES | None
+  sell_thru_grn_skumaterialcode | character varying | YES | None
+  sell_thru_grn_itemname | character varying | YES | None
+  sell_thru_grn_productcode | character varying | YES | None
+  sell_thru_grn_segment | character varying | YES | None
+  sell_thru_grn_dispatchedqty | integer | YES | None
+  sell_thru_grn_receivedqty | integer | YES | None
+  sell_thru_grn_serialnumber | text | YES | None
+  sell_thru_grn_buyprice | character varying | YES | None
+  sell_thru_grn_sellprice | character varying | YES | None
+  sell_thru_grn_mrp | integer | YES | None
+  sell_thru_grn_dmsstatus | character varying | YES | None
+  sell_thru_grn_servermodifiedtime | timestamp without time zone | YES | None
+  sell_thru_grn_skumodelno | character varying | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: stateheadpjpplan_10records
+------------------------------
+  id | integer | NO | nextval('stateheadpjpplan_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  stateheadpjpplan_pjpid | integer | YES | None
+  stateheadpjpplan_zone | character varying | YES | None
+  stateheadpjpplan_branch | character varying | YES | None
+  stateheadpjpplan_state | character varying | YES | None
+  stateheadpjpplan_district | character varying | YES | None
+  stateheadpjpplan_town | character varying | YES | None
+  stateheadpjpplan_channel | character varying | YES | None
+  stateheadpjpplan_outletbusinessclassificationname | character varying | YES | None
+  stateheadpjpplan_dealerid | integer | YES | None
+  stateheadpjpplan_sapcode | character varying | YES | None
+  stateheadpjpplan_customername | character varying | YES | None
+  stateheadpjpplan_dealername | character varying | YES | None
+  stateheadpjpplan_pjpcode | character varying | YES | None
+  stateheadpjpplan_userloginid | integer | YES | None
+  stateheadpjpplan_username | character varying | YES | None
+  stateheadpjpplan_reportingmanagerloginid | integer | YES | None
+  stateheadpjpplan_reportingmanagername | character varying | YES | None
+  stateheadpjpplan_reportingmanagerusertype | character varying | YES | None
+  stateheadpjpplan_visitdate | timestamp without time zone | YES | None
+  stateheadpjpplan_reportingapprovalstatus | character varying | YES | None
+  stateheadpjpplan_reportingmanagerapprovalremarks | character varying | YES | None
+  isactive | integer | YES | None
+  stateheadpjpplan_pjpactivestatus | character varying | YES | None
+  stateheadpjpplan_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: stateheadvisitdealer_10records
+------------------------------
+  id | integer | NO | nextval('stateheadvisitdealer_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  stateheadvisitdealer_zone | character varying | YES | None
+  stateheadvisitdealer_branch | character varying | YES | None
+  stateheadvisitdealer_state | character varying | YES | None
+  stateheadvisitdealer_district | character varying | YES | None
+  stateheadvisitdealer_town | character varying | YES | None
+  stateheadvisitdealer_dealerid | integer | YES | None
+  stateheadvisitdealer_autocode | character varying | YES | None
+  stateheadvisitdealer_customercode | character varying | YES | None
+  stateheadvisitdealer_customername | character varying | YES | None
+  stateheadvisitdealer_dealername | character varying | YES | None
+  stateheadvisitdealer_outletchannelclassificationid | integer | YES | None
+  stateheadvisitdealer_channel | character varying | YES | None
+  stateheadvisitdealer_pjpcode | character varying | YES | None
+  stateheadvisitdealer_userloginid | integer | YES | None
+  stateheadvisitdealer_username | character varying | YES | None
+  stateheadvisitdealer_timeins | timestamp without time zone | YES | None
+  stateheadvisitdealer_punchdate | timestamp without time zone | YES | None
+  stateheadvisitdealer_timein | character varying | YES | None
+  stateheadvisitdealer_timeout | character varying | YES | None
+  stateheadvisitdealer_kilometers | character varying | YES | None
+  stateheadvisitdealer_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: stock_inventory_10records
+------------------------------
+  id | integer | NO | nextval('stock_inventory_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  stock_inventory_materialnumber | character varying | YES | None
+  stock_inventory_plant | integer | YES | None
+  stock_inventory_storagelocation | character varying | YES | None
+  stock_inventory_baseunitofmeasure | character varying | YES | None
+  stock_inventory_valuatedunrestrictedusestock | integer | YES | None
+  stock_inventory_stocksegment | text | YES | None
+  stock_inventory_currencykey | character varying | YES | None
+  stock_inventory_valueoftotalvaluatedstock | character varying | YES | None
+  stock_inventory_totalstockintransitandintransfer | integer | YES | None
+  stock_inventory_valueoftotalvaluatedstock1 | integer | YES | None
+  stock_inventory_totalstockofallrestrictedbatches | integer | YES | None
+  stock_inventory_valueoftotalvaluatedstock2 | integer | YES | None
+  stock_inventory_blockedstock | integer | YES | None
+  stock_inventory_valueoftotalvaluatedstock3 | integer | YES | None
+  stock_inventory_blockedstockreturns | integer | YES | None
+  stock_inventory_valueoftotalvaluatedstock4 | integer | YES | None
+  stock_inventory_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+
+TABLE: targetmaster_10records
+------------------------------
+  id | integer | NO | nextval('targetmaster_10records_id_seq'::regclass)
+  unnamed_0 | integer | YES | None
+  targetmaster_id | character varying | YES | None
+  targetmaster_targetmonth | character varying | YES | None
+  targetmaster_state | character varying | YES | None
+  targetmaster_zone | character varying | YES | None
+  targetmaster_branch | character varying | YES | None
+  targetmaster_district | character varying | YES | None
+  targetmaster_town | character varying | YES | None
+  targetmaster_dealerid | integer | YES | None
+  targetmasterc_ustomercode | character varying | YES | None
+  targetmaster_customername | character varying | YES | None
+  targetmaster_dealername | character varying | YES | None
+  targetmaster_channel | character varying | YES | None
+  targetmaster_userloginid | character varying | YES | None
+  targetmaster_username | character varying | YES | None
+  targetmaster_asmloginid | integer | YES | None
+  targetmaster_asmpbccode | character varying | YES | None
+  targetmasterasmuser_name | character varying | YES | None
+  targetmaster_product | character varying | YES | None
+  targetmaster_sapproductname | character varying | YES | None
+  targetmaster_productcode | character varying | YES | None
+  targetmaster_quantity | integer | YES | None
+  targetmaster_totalvalue | integer | YES | None
+  targetmaster_inserteddate | timestamp without time zone | YES | None
+  created_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+  updated_at | timestamp without time zone | YES | CURRENT_TIMESTAMP
+

@@ -1,0 +1,11 @@
+,stock_inventory_materialnumber,stock_inventory_plant,stock_inventory_storagelocation,stock_inventory_baseunitofmeasure,stock_inventory_valuatedunrestrictedusestock,stock_inventory_stocksegment,stock_inventory_currencykey,stock_inventory_valueoftotalvaluatedstock,stock_inventory_totalstockintransitandintransfer,stock_inventory_valueoftotalvaluatedstock.1,stock_inventory_totalstockofallrestrictedbatches,stock_inventory_valueoftotalvaluatedstock.2,stock_inventory_blockedstock,stock_inventory_valueoftotalvaluatedstock.3,stock_inventory_blockedstockreturns,stock_inventory_valueoftotalvaluatedstock.4,stock_inventory_inserteddate
+0,AA0YR1E29,6604,BG00,PC,1.0,,INR,8651.93,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:50:46.110
+1,AA35R1E2T,6604,BGH1,PC,1.0,,INR,27957.95,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.017
+2,AA7UMRE15,6604,BGE1,PC,1.0,,INR,12631.37,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.023
+3,AA8M30E2T,6604,BG00,PC,1.0,,INR,19133.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.027
+4,AA8X05E2T,6604,IN01,PC,8.0,,INR,276824.94,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.030
+5,AA976RE00,6604,BGH1,PC,1.0,,INR,459.44,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.037
+6,AA9F01014,6604,BG01,PC,1.0,,INR,11941.47,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.040
+7,AA9F01014,6604,BG04,PC,1.0,,INR,11941.47,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.043
+8,AA9F01014,6604,IN01,PC,4.0,,INR,47765.89,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.043
+9,AA9Z72E2T,6604,IN01,PC,8.0,,INR,550048.74,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2024-10-25 14:51:03.047

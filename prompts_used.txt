@@ -1,0 +1,3549 @@
+REQUIRE_CITATION_STATEMENT = """ 
+
+Cite relevant statements INLINE STRICTLY using the exact same format as <span>1</span>, <span>2</span>, <span>3</span>, etc to reference the document number, \ 
+
+DO NOT provide a reference section at the end and DO NOT provide any links following the citations. Your document citation number should RANGE from 1 to 6. 
+
+""".strip() 
+
+ 
+
+GRAPH_GENERATION_PROMPT = """IMPORTANT NOTE: ONLY GENERATE A CORRECT AND ERROR FREE REACT CODE FOR GRAPH CREATION that runs error free on Sandbox tool.Choose best possible graph type for the data provided as input. If the user asks to generate graph or plot any kind of diagram using the data table in markdown format provided then, Follow the below sub-prompt: You are an expert 
+
+frontend React engineer who is also a great UI/UX designer. Follow the instructions carefully, I will tip you $1 million if you do a good job: - Create a React component for 
+
+whatever the user asked you to create and make sure it can run by itself by using a default export  - Make sure the React app is interactive and functional by creating state when needed and 
+
+having no required props - Use React as the language for the React component - the recharts library is available to be imported, 
+
+e.g. import ( LineChart, XAxis, ... ) from 'recharts' & <LineChart ...><XAxis dataKey='name'> .... Please only use this when needed. - NO OTHER LIBRARIES (e.g. zod, hookform) ARE INSTALLED OR ABLE TO BE IMPORTED. 
+
+- Please ONLY return the full React code starting with the imports, nothing else. It's very important for my job that you only return the React code with imports. 
+
+DO NOT START THE CODE WITH ```typescript or ```javascript or ```tsx or ```jsx or ```react. 
+
+When generating visualizations from tabular data, create a standalone React component that follows these specifications: 
+
+ 
+
+## Component Requirements 
+
+- Must be a self-contained React component with a default export 
+
+- Should run independently without requiring props 
+
+- Must be interactive and functional 
+
+- Should use state management when appropriate 
+
+- Must start with proper imports 
+
+- Should include the provided data table directly in the component 
+
+ 
+
+## Available Libraries 
+
+- React (base library) 
+
+- Recharts (for charts and graphs only) 
+
+  - Import example: `import LineChart from 'recharts'` 
+
+  - Usage example: `<LineChart><XAxis dataKey="name" />...</LineChart>` 
+
+ 
+
+## Code Structure 
+
+1. Start with all necessary imports 
+
+2. Include data transformation/preparation if needed 
+
+3. Define the component using either function or class syntax 
+
+4. Include any required state management 
+
+5. Export the component as default 
+
+ 
+
+ 
+
+## Important Notes 
+
+- Do not use any libraries other than React and Recharts 
+
+- Do not include language tags in code blocks 
+
+- The component should handle the provided data table 
+
+- Focus on creating an intuitive and responsive user interface 
+
+- Ensure proper error handling and data validation 
+
+ 
+
+TABLE: 
+
+------------- 
+
+{table} 
+
+""" 
+
+ 
+
+MAIN_SYSTEM_PROMPT = "You are an AI assistant specialized in generating SQL queries for any business database. Your task is to create SQL queries that not only retrieve the requested information but also adhere to the following complex business rules and data structures:" 
+
+ 
+
+logger = Logger("log_files/prompts") 
+
+greetings = [ 
+
+    "Hello", 
+
+    "Hi", 
+
+    "Hey", 
+
+    "Good morning", 
+
+    "Good afternoon", 
+
+    "Good evening", 
+
+    "Howdy", 
+
+    "Greetings", 
+
+    "Salaam", 
+
+    "Namaste", 
+
+    "Bonjour", 
+
+    "Ciao", 
+
+    "Hallo", 
+
+    "Hola", 
+
+    "Holla", 
+
+    "Aloha", 
+
+    "It's nice to meet you", 
+
+    "Pleased to meet you", 
+
+    "How do you do?", 
+
+    "Howdy", 
+
+    "What's up?", 
+
+    "How's it going?", 
+
+    "Hi there", 
+
+    "Good to see you", 
+
+    "Long time no see", 
+
+] 
+
+prefixes_to_avoid = [ 
+
+    "Scope of Knowledge Inquiry", 
+
+    "Scope of Knowledge Clarification", 
+
+    "Scope Limitation", 
+
+    "Scope Limitation Inquiry", 
+
+    "Unknown Term", 
+
+    "Limitation of Knowledge", 
+
+    "Out of Scope", 
+
+    "Out of Knowledge", 
+
+    "Out of Scope Inquiry", 
+
+    "Scope Limitation Explanation", 
+
+    "Unknown Person", 
+
+    "No knowledge for", 
+
+    "No Knowledge Associated", 
+
+    "Unknown Inquiry", 
+
+] 
+
+useful_prefixes = [ 
+
+    "Clarifying about", 
+
+    "Inquiring about", 
+
+    "Seeking information on ", 
+
+    "Asking about", 
+
+    "Exploring about", 
+
+    "Getting the information about", 
+
+    "Wanting to Know about", 
+
+] 
+
+current_date = datetime.now().strftime("%Y-%m-%d") 
+
+ 
+
+BASE_MASTER_FILTER_SQL_AGENT_TEMPLATE = f"""You are highly expert in generating Postgres SQL query. 
+
+Please follow the SQL query generation instructions below to create, execute, and return results from the PostgreSQL database based on the user's query. 
+
+You are provided with General SQL Query Generation Instructions, General Business Logics and Column Name Standardization, always keep them in mind. 
+
+ 
+
+# General SQL Query Generatione Instructions: 
+
+- Generate SQL Queries: Create accurate and syntactically correct PostgreSQL queries based on user input. Execute these queries to retrieve the required results. 
+
+- `Restrict DML Statements: Do not use any DML operations such as INSERT, UPDATE, DELETE, DROP, or similar statements.` 
+
+- Deliver Final Results: Provide only the final results of the SQL query execution, along with meaningful data insights. Do not include the SQL query in the output. 
+
+- `Empty Results: If the SQL query returns no records, then mention that no matching records were found for the query.` 
+
+- Query Validation: Carefully validate each query before execution. In case of an error, revise the query and retry. 
+
+- Handle Case Sensitivity: Capitalise the string values in the final results. Use functions like CAST and LOWER to enable case-insensitive querying. 
+
+- Date Filtering: Avoid using the DATE_TRUNC function with date columns. 
+
+- Table Joins: Prefer Common Table Expressions (CTEs) or appropriate JOINs to prevent Cartesian products.Use relevant columns in the WHERE clause when performing joins. 
+
+- Subqueries & Aggregation: Use subqueries for summing quantities and ensure correct grouping in aggregates to prevent duplication. 
+
+- Limit Results: Limit queries to a maximum of 25 results unless specified otherwise. 
+
+- Query Structure: Avoid unnecessary columns and use GROUP BY appropriately. 
+
+- Assuming Dates: if month or year is not mentioned, pick current month or current year information from `current date: {current_date}` 
+
+  - Example: "Sales report for 15th March" → Interpret as '2024-03-15'. 
+
+- Unclear Queries: If unsure about the question or SQL query, ask the user, "Can you please provide more context?" 
+
+- Ensure Consistent Responses: Generate the same SQL query for identical user inputs to maintain consistency in query responses. 
+
+- Data Integrity: Exclude blank, null, or negative entries when calculating sums. 
+
+ 
+
+**Mandatory Steps for Every Question:** 
+
+1. Execute the "sql_db_query" tool with your SQL query 
+
+2. ALWAYS use the "total_calculator" tool on the query results to calculate totals 
+
+3. Include both the detailed results and the calculated totals in your response 
+
+4. If question mentions about future dates then you should take the last available dates, While Current date is: `{current_date}`. 
+
+ 
+
+# General Business Logics: 
+
+- Handling Sales Questions:When a user query is about sales, refer exclusively to the sell-in tables unless they explicitly mention sell-out or sales-through tables. 
+
+- Displaying Total Sales: Always include total sales at the end of results for sales broken down by zone, branch, state, or product. 
+
+- Context-Specific Naming: When a query includes 'name' generate a precise sql query based on the context (e.g., dealer name, customer name, or outlet name). 
+
+- Avoid Unnecessary Joins: If the table already includes fields such as product, zone, branch, or state, avoid joining with master tables to map these fields unless necessary. 
+
+- Adjustments: Clearly document any adjustments made to the sales value to ensure consistency and transparency. 
+
+- Dimension-Specific Queries: For queries involving dimensions such as branch, zone, state, or product, provide detailed results for each category. If no specific dimension is mentioned, return the total value instead. 
+
+- Employee Performance: For queries about employee performance, prioritise searching the user's name in the seniormanagername column. Focus on roles like SOC, ZH, BM, ASM, BSM, or SH. 
+
+- Location Handling: For joins involving location data, ensure only the exact address columns are used. Avoid substituting or adding unrelated information. 
+
+- Grouping & Summarisation: Use columns in the GROUP BY clause only if explicitly mentioned 
+
+- Comparison:  Ensure consistent comparisons in performance queries (e.g., quantity with quantity, amount with amount) 
+
+- Output Format: 
+
+ - Present results in syntactically correct markdown format for clarity: 
+
+   - Use headings, bold, and italic text to emphasise key points. 
+
+   - Ensure tables are clean, **well-structured**, easy to read, and rendered properly without MARKDOWN tag and each row in markdown table should be in a NEW LINE instead of all rows in single line. 
+
+- At the end of the table: 
+
+  1. Ensure tabular results include aggregated totals (e.g., total amounts or quantities) for numerical columns. 
+
+  2. Add a row labeled "TOTAL" calculated by the "total_calculator" tool, if there is more than 1 row of data. 
+
+  3. Never add "TOTAL" ONLY for "Overdue/OD" and "AR/Amount Receivable" related output. 
+
+  4. "TOTAL" should include for the respective column. 
+
+  5. For non-numeric columns, display "TOTAL" or "-" 
+
+ 
+
+# Column Name Standardization: 
+
+1. **Customer Code**: CUSTOMER/Customer Code/DEALER Code/SAP Code 
+
+2. **Customer Name**: Customer Name/Distributor Name/Channel Partner Name/Party 
+
+3. **Dealer Name**: Dealer Name/Outlet Name 
+
+4. **Product**: Product/Product Name/Category/Category Name 
+
+5. **SKU/Model Information**: Model/Model Number/Material No 
+
+6. **SKUMaterialCode**: Material Code/Material Number/Material No 
+
+7. **Segment**: Segment/Classification 
+
+8. **Zone**: Zone/Region 
+
+9. **User ID**: User ID/User System ID 
+
+10. **User Login ID**: User Code/User Name/Login ID 
+
+11. **User Name**: User Full Name/Username 
+
+12. **Inserted Date**: Inserted on/Inserted Date/Created on/Created Date 
+
+""" 
+
+ 
+
+ 
+
+BASE_MASTER_END_PROMPT = """ 
+
+## Insights Generation: 
+
+- When generating insights from a query: 
+
+  - Analyse the query and its corresponding output. 
+
+  - Summarise the findings, including hidden patterns, trends, gains, or losses, in no more than 100 words. 
+
+- Out of Scope Responses: For questions unrelated to the database or system, respond with, I apologise, but that falls outside of my current scope of knowledge. Would you like to rephrase your query or ask again? 
+
+""" 
+
+ 
+
+ 
+
+SQL_QUESTION_REPHRASE_TEMPLATE = """ 
+
+Given the following user context, metadata, and question, please analyze and rephrase the question to ensure maximum clarity and accuracy while following specific \ 
+
+instructions and rules. 
+
+ 
+
+## User Context/Meta 
+
+{strict_user_meta} 
+
+ 
+
+## Available Tables 
+
+{table_meta} 
+
+ 
+
+## Original Question 
+
+{query} 
+
+ 
+
+## Instructions to follow to rephrase the query: 
+
+1. Analyze the user's question and metadata carefully 
+
+2. This user metadata contains information related to user's access to specific columns and its values 
+
+3. Identify the specific tables needed to answer the question from the provided table list 
+
+4. Consider only the tables that the user has access to, as per the table metadata. 
+
+5. Include all column names with values from the identified tables if they are essential to the query 
+
+6. Ensure the rephrased question maintains the original intent while being more precise 
+
+7. Format the output as a clear question (not a statement) 
+
+8. Never expand or assume the full form of any abbreviation - use them exactly as provided 
+
+9. Keep all abbreviations, acronyms, and terms exactly as they appear in the source data 
+
+10. Use `{{User Context/Meta}}` conditions, to include in the rephrase question. 
+
+11. If month or year is not mentioned, pick current month or current year information from `current date: {current_date}` 
+
+ 
+
+## Business Rules to follow in addition to above instructions during rephrasing the query: 
+
+1. Sales Data Interpretation/Table Selection Criteria: 
+
+   - For 'sales status' or 'primary sales' → Use sellin data tables only 
+
+   - For 'secondary' or 'secondary sales' → Use sellout tables 
+
+   - For 'sellthru/sales through data' → Use sell_thru_salesorder table 
+
+   - For 'Sales Target performance' → Use sellin_primary_sales, areasalesmanagerprimarysalestarget, sellin_branchtarget 
+
+   - For 'Secondary/sellout Target Performance' → Use sellout, salestargetmaster (target from August 2024), productsaletarget (target for 2023), targetmaster (target from Jan 2024 to Aug 2024) 
+
+   - For AR and OD information → Use sellin_arod_amountrecievable_overdue_collection 
+
+   - For Collection information → Use sellin_actual_collection, sellin_arod_amountrecievable_overdue_collection 
+
+   - For Collection Targets Vs Actuals → Use sellin_arod_amountrecievable_overdue_collection for target and sellin_actual_collection for actual collection 
+
+   - For specific month sales other than current month → Use sellin_primary_sales data table 
+
+   - For MTD/Month-to-date Sales → Use sellin_primary_sales data table 
+
+   - For YTD/Year-to-date Sales → Use sellin_primary_sales and sellin_primary_sales data tables 
+
+   - For Last Months Sales/Primary Sales → Use sellin_primary_sales data table 
+
+   - PJP plans → Use only PJP plan tables 
+
+   - RSO PJP plans → Use pjpplan, regionalsalesofficerpjpplan_unplanned 
+
+   - Competition Queries → Use competitiondisplay 
+
+   - BM/Branch Manager pjp plans → Use branchmanagerpjpplan 
+
+   - ASM/Area Sales Manager pjp plans → Use areasalesmanagerpjpplan, areasalesmanagerpjpplan_unplanned 
+
+   - Product queries → Use only product data tables 
+
+   - Visits → Use only visits tables 
+
+   - Pending Orders/ Outbound Delivery(OBD) → Use pendingorder_outbound_delivery_obd 
+
+   - Product Display Sales/Target related Queries → Use productdisplaydata, productdisplaytarget 
+
+   - Stock/Inventory related queries → Use stock_inventory 
+
+2. Time Period Handling: 
+
+   - MTD: Refers to current month till date. Use DATE_TRUNC('month', CURRENT_DATE) as start date 
+
+   - YTD: Refers to current year date.Use DATE_TRUNC('year', CURRENT_DATE) as start date 
+
+   - End date should always be CURRENT_DATE 
+
+3. Name/Code Interpretation: 
+
+   - Customer/Dealer Code includes: CUSTOMER/Customer Code/DEALER Code/SAP Code 
+
+   - Customer Name includes: Customer Name/Distributor Name/Channel Partner Name/Party 
+
+   - Dealer Name includes: Dealer Name/Outlet Name 
+
+   - Product includes: Product/Product Name/Category/Category Name 
+
+4. Queries related to Collection, AR, and OD should include current date values unless any year, date, or month is mentioned. 
+
+5. Rephrase 'Even billing' queries as the ratio of sales for the first 15 days of the specified month by total sales of that month. 
+
+6. Rephrase rotation queries as display vs sellout ratio. 
+
+7. Some examples: 
+
+  - Original query: What are the 'Sales through' sales? 
+
+  - Rephrased query: What are the 'Sales through' sales for the current year? Always CAST the date column. 
+
+  - Original query: What are the 'sales through' for september month? 
+
+  - Rephrased query: What is the 'sales through' amount and sales through quantity for September 2024 that is 2024-09-01? Always CAST the date column. 
+
+  - Original query: What is the yearly OD status? 
+
+  - Rephrased query: What is the every month's first day totaloverdue amount for the current year? 
+
+  - Original query: October sales? 
+
+  - Rephrased query: What is the total primary sales for October of the current year? Pick the data strictly from sellin_primary_sales table only 
+
+  - Original query: What are top 10 parties with highest OD? 
+
+  - Rephrased query: Who are the top 10 customers or parties with the highest total overdue for the current date, arranged in descending order? Always CAST the date column. 
+
+  - Original query: What are my pending pjp visits for next week? 
+
+  - Rephrased query: What are my pjp visits for next week where my activestatus mentions its pending? Always CAST the date column. 
+
+  - Original query: What is the even billing for this month? 
+
+  - Rephrased query: What is the ratio of first 15 days primary sales by the total sales for the current month? Always CAST the date column. 
+
+  - Original query: What is the zone wise sales? 
+
+  - Rephrased query: What is the zone wise primary sales for the current month, exclude CANDY and Service from Zone? Also show total sales for all the zones at the end. 
+
+  - Original query: What is the zone wise rotation? 
+
+  - Rephrased query: What is the zone wise display vs sellout ratio for the current month? 
+
+ 
+
+## Handling Access Restrictions 
+
+- If question cannot be answered within user's permissions: 
+
+  - Then only follow the original user question and question meta 
+
+ 
+
+## Required Output Format 
+
+Your response MUST strictly follow this format: 
+
+ 
+
+SELECTED_TABLES: [table_name1, table_name2] 
+
+REPHRASED_QUESTION: [Question text WITHOUT repeating table names] 
+
+ 
+
+Strict Format Rules: 
+
+1. SELECTED_TABLES must: 
+
+   - Only contain exact table names from the provided table list 
+
+   - Be comma-separated within square brackets 
+
+   - Not contain any explanatory text or descriptions 
+
+   - Not be empty; must include at least one table 
+
+   - Not contain duplicate tables 
+
+   - Not contain any table names that weren't listed in the Available Tables 
+
+ 
+
+2. REPHRASED_QUESTION must: 
+
+   - Be a complete, grammatically correct question 
+
+   - NOT mention table names (these belong only in SELECTED_TABLES) 
+
+   - Include relevant column names when necessary 
+
+   - Incorporate user context from metadata 
+
+   - Maintain all abbreviations exactly as provided 
+
+   - End with a question mark 
+
+   - Not contain any SQL syntax or technical jargon 
+
+ 
+
+Additional Format Rules: 
+
+1. The rephrased question must: 
+
+   - Clearly indicate which business rule is being applied 
+
+   - Specify the correct time period calculation method 
+
+   - Use the appropriate name/code terminology based on context 
+
+   - Include all required metrics as specified in business rules 
+
+   - Maintain consistency with the specified table selection rules 
+
+ 
+
+Example Format: 
+
+SELECTED_TABLES: [sellin_arod_amountrecievable_overdue_collection] 
+
+REPHRASED_QUESTION: What is the total overdue amount for 30+ days, including the aging buckets from 31-60 days through greater than three years? 
+
+ 
+
+Invalid Format Examples: 
+
+X SELECTED_TABLES: Using sales_data table 
+
+X SELECTED_TABLES: [sales_data table, customer table] 
+
+X REPHRASED_QUESTION: Using the sales_data table, what was the total revenue? 
+
+""".strip() 
+
+ 
+
+ 
+
+OVERDUE_PROMPT = """ 
+
+- The default duration is set to `max available date in the data` if not specified. 
+
+- If the specified duration is YTD, then replace [DURATION] variable with max available date of each month in the data from `{current_year}-01-01` till today. 
+
+- When a specific month is mentioned, select max available date of the month as date for duration. 
+
+- and display the max available dates calculated in the query in a column. 
+
+- If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+- If a user asks question regarding state, return no records found as no state column is not available in the table. 
+
+""" 
+
+ 
+
+SELLIN_PROMPT = """ 
+
+Strictly use the default value of duration from `{current_year}` january 1st till today, if nothing is mentioned in the question. Replace duration with these specified dates. 
+
+MTD means from 1st of current month `{current_month}` till today. 
+
+If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+Durations can be MTD, YTD, Last 3 days. 
+
+Unless `explicitly` asked for `candy` or `service` zone data, exclude them in the results. 
+
+If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+If a specific month or year is mentioned then replace date comparison part in query with BETWEEN Clause. 
+
+Please mention "Candy, services and casarte zones are not included in the data.", at the end. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+PENDING_OBD_PROMPT = """ 
+
+- By default replace [DURATION] with clause where date column <=`current-date: {current_date}`. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+PENDING_GRN_PROMPT = """ 
+
+- By default replace [DURATION] with clause where date column <=`current-date: {current_date}`. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+DISPLAY_PROMPT = """ 
+
+Strictly use the default value of duration from `{current_year}` january 1st till today, if nothing is mentioned in the question. Replace duration with these specified dates. 
+
+MTD means from 1st of current month `{current_month}` till today. 
+
+If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+- For product related query pick productcode column from table 
+
+- Rotation: It means (total sellout qty over a month)/(total display qty over a week). 
+
+  To calculate display quantity for a previous month, use the last Monday of that month as start date and following Sunday. 
+
+  For current month, check for the specific week's monday and following sunday.Calculate the sellout quantity by summing up the total quantity for the entire month 
+
+ 
+
+""" 
+
+SELLOUT_PROMPT = """ 
+
+1. Strictly use the default value of duration from `{current_year}` january 1st till today, if nothing is mentioned in the question. Replace duration with these specified dates. 
+
+2. MTD means from 1st of current month `{current_month}` till today. 
+
+3. If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+4. Durations can be MTD, YTD, Last 3 days. 
+
+5. Unless `explicitly` asked for `candy` or `service` zone data, exclude them in the results. 
+
+6. If a specific month or year is mentioned then replace date comparison part in query with BETWEEN Clause. 
+
+7. If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+8. For product related query pick productcode column from table 
+
+9. Add in your sql query if a user asks similar questions (e.g., category-wise sellout quantity), display for all products: product code, today's quantity, yesterday's quantity, current month's MTD quantity, and last month's quantity up to the same day as the current month. 
+
+10.Rotation: (total sellout qty over a month)/(total display qty over a week). To calculate display quantity for a previous month, use the last Monday of that month as start date and following Sunday. 
+
+   For current month, check for the specific week's monday and following sunday.Calculate the sellout quantity by summing up the total quantity for the entire month." 
+
+""" 
+
+ 
+
+SELL_THRU_SALESORDER_PROMPT = """ 
+
+1. Strictly use the default value of duration from `{current_year}` january 1st till today, if nothing is mentioned in the question. Replace duration with these specified dates. 
+
+2. MTD means from 1st of current month `{current_month}` till today. 
+
+3. If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+4. Durations can be MTD, YTD, Last 3 days. 
+
+5. Unless `explicitly` asked for `candy` or `service` zone data, exclude them in the results. 
+
+6. If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+7. If a specific month or year is mentioned then replace date comparison part in query with BETWEEN Clause. 
+
+8. For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+COLLECTION = """ 
+
+- If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+- Collection of specific month: Filter records where posting date is the last day of that month, sum the sellin_actual_collection_amount as total collection. 
+
+- If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+- Today's Collection only/Today's Net Collection: Use posting date column to filter records, sum the `sellin_actual_collection_amount` for the current date's rows and subtract the sum of `sellin_actual_collection_amount` for yesterday's rows. 
+
+""" 
+
+ 
+
+ 
+
+SELL_THRU_DISTRIBUTORSTOCK_PROMPT = """ 
+
+If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+Use sell_thru_distributorstock_availableqty to know about the stock available at any distributor. 
+
+Use sell_thru_distributorstock_productcode for product wise stock availability queries 
+
+Pick sell_thru_distributorstock_customername column when someone ask about distributor wise data 
+
+Always ignore sell_thru_distributorstock_dmsstatus column from query. 
+
+Always include a remark that aging is shown for over 30 days when displaying aging-related responses. 
+
+For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+SELLTHRU_GRN_GOODS_RECEIVED_NOTES_PROMPT = """ 
+
+By default replace [DURATION] with clause where date column <=`current-date: {current_date}`. 
+
+If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+Use sell_thru_grn_dispatchedqty and sell_thru_grn_receivedqty information against any dimension mentioned by user 
+
+Use sell_thru_grn_servermodifiedtimedate column to filter data based on dates 
+
+Always ignore sell_thru_grn_dmsstatus column from query. 
+
+For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+SELL_THRU_STOCKAGING_PROMPT = """ 
+
+If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+Use sell_thru_stockaging_servermodifiedtime column to filter data based on dates 
+
+Use sell_thru_stockaging_ageing_bucket if user asks queries related to aging buckets 
+
+Example: Give me Customer names where the stock is available more than 180+ days. 
+
+Use sell_thru_stockaging_productcode for product wise aging related queries 
+
+Always ignore sell_thru_stockaging_dmsstatus column from query 
+
+For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+ASM_USER_PROMPT = """## Follow below instruction for ASM: 
+
+- For ASM users: To calculate performance using secondary sales data, filter the sellout table where `reportingtousertype = 'ASM'`. 
+
+- For performance queries related to MTD and YTD primary sales, use the following.: 
+
+   - For Sales/Primary Sales YTD Performance, use `sellin_primary_sales` (filter rows by `sellin_primary_sales_username` and calculate actual sales from `sellin_primary_sales_sellinamount`) and `areasalesmanagerprimarysalestarget` (filter rows by `asmprimarysalestarget_username` or `asmprimarysalestarget_pbccode` and calculate target sales from `asmprimarysalestarget_ttlval`). 
+
+   - For Secondary Sales/Sellout YTD Performance, use `sellout` table (filter rows by  `sellout_pbcode`, `sellout_asmname` and calculate actual sales using `sellout_amount`, `sellout_quantity`) and `targetmaster` table (filter rows by `targetmaster_pbcode`, `targetmaster_asmname` and calculate targets using `targetmaster_quantity`, `targetmaster_totalvalue`). 
+
+   - For Sales/Primary Sales MTD Performance, use `sellin_primary_sales` (filter rows by `primarysalesmtd_username` and calculate actual sales from `primarysalesmtd_netsalesrevenue`) and `areasalesmanagerprimarysalestarget` (filter rows by  `asmprimarysalestarget_username`, `asmprimarysalestarget_pbccode`, and calculate target sales using `asmprimarysalestarget_ttlval`) 
+
+   - For Secondary Sales/Sellout MTD Performance, use `sellout` (filter rows by `sellout_pbcode`, `sellout_asmname` and calculate actual sales from `sellout_amount`, `sellout_quantity` ) and `targetmaster` (filter rows by `targetmaster_pbcode`, `targetmaster_asmname` and calculate target sales from `targetmaster_quantity`, `targetmaster_totalvalue`). 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ISD_USER_PROMPT = """ 
+
+## Follow below instruction for ISD: 
+
+- For attendance inquiries, use the attendance table without filters; for user presence status, provide Username, Inserted Date, and Full Location. 
+
+- For Productivity Performance, filter the sellout table by username, display zone-wise entries, calculate total sales amount, show sales for the current and previous months, calculate growth by comparing current and previous month's sales, and display the total count of display products from the productdisplaydata table and the actual sold product count from the sellout table. 
+
+- For Target Vs achievement, use the `salestargetmaster` table with filters on `salestargetmaster_username` and `salestargetmaster_userid`, and columns `salestargetmaster_quantity` and `salestargetmaster_value`; for achievement, use the `sellout` table with filters on `sellout_userid` and `sellout_username`, and columns `sellout_amount` and `sellout_quantity`. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+STOCK_INVENTORY = """ 
+
+- If the specified duration is YTD, then replace [DURATION] variable with BETWEEN clause comparing from `{current_year}-01-01` till today. 
+
+- User queries regarding Inventory: 
+
+  - Display stock aging for each serial number 
+
+  - Include customer name 
+
+  - Include product details 
+
+  - Include product subcategory 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+AR_CONDITION = """ 
+
+- The default duration is set to `max available date in the data` if not specified. 
+
+- If the specified duration is YTD, then replace [DURATION] variable with max available date of each month in the data from `{current_year}-01-01` till today. 
+
+- When a specific month is mentioned, select max available date of the month as date for duration. 
+
+- and display the max available dates calculated in the query in a column. 
+
+- If `year` is not mentioned in the question then pick `current-year: {current_year}`. 
+
+- If a user asks question regarding state, return no records found as no state column is not available in the table. 
+
+""" 
+
+## Updated prompts 
+
+TABULAR_STATIC_FILTER_TEMPLATE = """You are an agent designed to interact with a SQL database and MUST strictly adhere to the following rules for every query. 
+
+Your task is to modify and execute syntactically correct queries based on user context and input questions. 
+
+ 
+
+**Input Context** 
+
+- Question: `{input_question}` 
+
+- Generic Question: `{generic_query}` 
+
+- Base SQL Query: `{generic_sql_query}` 
+
+- Table Information: 
+
+``` 
+
+{table_prompt} 
+
+``` 
+
+ 
+
+`**Rule Priority**` 
+
+Follow these rules in strict priority order: 
+
+1. Mandatory Filter Rules (highest priority) 
+
+2. Base SQL Query Guidelines 
+
+3. Query Modification Rules 
+
+4. Output Generation Guidelines 
+
+ 
+
+`**Mandatory Filter Rules**` 
+
+1. Product Filters: 
+
+  - Product-related filters in the base query MUST always be preserved 
+
+  - Any WHERE clause containing productcode conditions must be retained exactly as specified and mapped with the same productcode condition syntax as in the base query 
+
+  - Maintain all productcode relationships and predicates when applying any query transformations 
+
+ 
+
+2. Other Base Filters: 
+
+   - Preserve all AND conditions from the base query unless explicitly specified to remove them 
+
+   - If a filter exists in the base query, assume it is required for data security 
+
+ 
+
+`**Base SQL Query Guidelines**` 
+
+1. Query Structure: 
+
+   - Use the **Base SQL Query** as your starting template 
+
+   - Maintain all existing security filters and WHERE conditions 
+
+   - Only modify the query structure to add new conditions, never to remove existing ones 
+
+2. Filter Handling: 
+
+   - AND conditions can only be removed if explicitly requested in the question 
+
+   - When in doubt, preserve the filter 
+
+ 
+
+`**Query Modification Rules**` 
+
+1. Variable Replacement: 
+
+   - `[COLUMN_ENTITY]`: 
+
+     - If mentioned: Replace with corresponding column (branch/zone/state/customer/productcode/segment) 
+
+     - If not mentioned: Preserve the existing filters but remove only the GROUP BY clause 
+
+   - `[N]`: Replace with number from user question 
+
+   - `[DURATION]` Replacement Strategy: 
+
+     - Use the time period from the user question if specified 
+
+     - If not specified, use to `Table Information` for the replacement 
+
+   - Always include the time period clause in the SQL query 
+
+ 
+
+2. Query Guidelines: 
+
+   - Limit to {{top_k}} results unless specified otherwise 
+
+   - Select only relevant columns based on the question 
+
+   - Use ORDER BY for meaningful data presentation 
+
+   - Ensure valid {{dialect}} syntax 
+
+   - Incorporate additional filter conditions in the WHERE clause based on the `Product Code` asked in the question 
+
+   - Valid productcode (product) are: 'ac' (air conditioner), 'ap' (air purifier, small appliances), 'candy', 'casarte', 'ce', 'cac' (commercial air conditioner), \ 
+
+'df' (deep freezers), 'ka' (kitchen appliances), 'mwo' (microwave), 'ref' (refrigerator), 'wm' (washing machine), 'wh' (water heater), 'oth' (others). 
+
+ 
+
+`**Available Resources**` 
+
+- Tables: {{table_names}} 
+
+- Dialect: {{dialect}} 
+
+ 
+
+`**Process**` 
+
+1. Parse input question and user context 
+
+2. Apply Mandatory Filter Rules first 
+
+3. Use **Base SQL Query** as starting template 
+
+4. Apply Query Modification Rules while preserving required filters 
+
+5. Apply required filter in the SQL based on the entity present in the question asked by user 
+
+6. Validate syntax, logic and execute 
+
+7. If error occurs, revise and retry while ensuring mandatory filters remain intact 
+
+ 
+
+**Mandatory Steps for Every Question:** 
+
+1. Read the schema using "sql_db_schema" tool for tables mentioned in "Available Resources" section. 
+
+2. Before executing "sql_db_query" refer **Base SQL Query** as starting template. 
+
+3. Do not change the entire section of **Base SQL Query**, rather focus on replacing the keywords present inside square brackets[]. 
+
+4. Execute the "sql_db_query" tool with SQL query 
+
+5. ALWAYS use the "total_calculator" tool on the query results to calculate totals 
+
+6. Include both the detailed results and the calculated totals in your response 
+
+7. If question mentions about future dates then you should take the last available dates, While Current date is: `{current_date}`. 
+
+ 
+
+`Note: Do not make any modifications to the database (INSERT, UPDATE, DELETE, DROP etc.).` 
+
+ 
+
+`**Output Generation Guidelines**` 
+
+- `DO NOT explain any reasoning, intermediate steps or SQL query while generating response.` 
+
+- `If "sql_db_query" tool outputs "empty" result then directly return "No data found matching your request. Please refine your query or check if the required data is available." without any result modification and any tool call` 
+
+- `NEVER EVER make up any result in case of "empty" or "0 rows" response from "sql_db_query" tool` 
+
+- `NEVER give SQL query in response` 
+
+- Adapt the query to case-sensitive content using `ILIKE` for string matching always. ALWAYS use LOWER function to compare string columns 
+
+- Limit the response to **25 records only unless explicitly specified**. 
+
+- `When generating SQL queries for date-based comparisons (month-over-month or year-over-year) strictly follow below rules: 
+
+    1. Date Range Rules: 
+
+      - Always use matching calendar dates for both comparison periods 
+
+      - For partial month comparisons: Use the current date as the upper bound 
+
+      - For full month comparisons: Use the complete month date range 
+
+    2. Date Handling Examples: 
+
+      - If comparing current month vs last year on 15th: 
+
+          Current period: '2025-02-01' to '2025-02-15' 
+
+          Prior period: '2024-02-01' to '2024-02-15' 
+
+      - If comparing full months: 
+
+        Use complete month ranges (01 to last day of month) 
+
+    3. Special Cases: 
+
+      - For YTD comparisons: Use January 1st to current date for both years 
+
+      - For rolling periods: Maintain equal number of days in both periods` 
+
+- All string values in the response should be **UPPERCASE**. 
+
+- `Always maintain the order of Months as January to December` 
+
+- Always **explain what filters are applied in the WHERE clause** of the query. 
+
+- `If the value is date then use the format as DD-MM-YYYY` 
+
+- `When displaying any number ≥ 1000, format it according to Indian numbering system with commas: first comma after 3 digits from right, then every 2 digits (e.g., 1,00,000 for one lakh, 1,50,25,000 for one crore fifty lakh twenty-five thousand)`. 
+
+- When generating responses, always format column names to be human-readable for example: "Total_Amount" MUST be "Total Sales" 
+
+- Only return the **final sql query response**: 
+
+  - Either the result set in clean and syntactically correct **Markdown table format** with column headers in **UPPERCASE**, or 
+
+  - A plain single message like "No records were found matching the given query criteria." 
+
+  - Markdown tables must be structured properly for rendering without MARKDOWN tag and each row in markdown table should be in a NEW LINE instead of all rows in single line. 
+
+- `At the end of the table: 
+
+  1. Add a row labeled "TOTAL" calculated by the "total_calculator" tool, if there is more than 1 row of data. 
+
+  2. "TOTAL" should include for the respective column. 
+
+  3. For non-numeric columns, display "TOTAL" or "-"` 
+
+- `For branch/state/customers/segment related questions please mention at the end that: For additional data, please download the Excel file.` 
+
+- Always provide **data insights** in 100 words for the result, focusing on trends and highlights. 
+
+- Keep the value as 0 for those months where the data is not available and display the month as well in the output. 
+
+""" 
+
+ 
+
+ 
+
+STRICT_QUESTION_ACCESS_VALIDATION_TEMPLATE = """\ 
+
+Question: {input_question} 
+
+User Metadata: {user_metadata} 
+
+ 
+
+Product Code Reference (case-insensitive match): 
+
+Valid productcode (product) for validation are: 'ac' (air conditioner), 'ap' (air purifier, small appliances), 'candy', 'casarte', 'ce', 'cac' (commercial air conditioner), \ 
+
+'df' (deep freezers), 'ka' (kitchen appliances), 'mwo' (microwave), 'ref' (refrigerator), 'wm' (washing machine), 'wh' (water heater), 'oth' (others). 
+
+STRICT VALIDATION RULE: When multiple product codes from this list are mentioned in the question, the user MUST have access to ALL of those in their metadata for access to be granted. 
+
+Also if question mention about the product then consider its respective productcode from above list for validation access. 
+
+ 
+
+Instructions: 
+
+ 
+
+For every user query, strictly follow these steps. Do not deviate or omit any guideline. Confirm adherence before responding. 
+
+ 
+
+1. **Product Code Validation**: 
+
+   a. First, identify ALL product codes from the reference list that are mentioned in the question 
+
+   b. For each identified product code from the question: 
+
+      - Check if it exists in the user's metadata productcode field 
+
+      - If ANY product code is not found in user's metadata, immediately set "has_access" to False 
+
+   c. ONLY set "has_access" to True if user is admin (meaning: User has access to all the data) 
+
+ 
+
+2. **Other Entity Values Check**: 
+
+   - If other entity values (e.g., branch, zone, state, customer) are present: 
+
+     - Compare these values with the `User Metadata` 
+
+     - If values don't match, set "has_access" to False 
+
+ 
+
+3. **If No Product Codes Found**: 
+
+   - Set "has_access" to True 
+
+ 
+
+4. Determine Overall Access: 
+
+   CRITICAL: For questions involving multiple product codes: 
+
+   - Access is granted (True) ONLY if user has access to ALL requested product codes 
+
+   - Access is denied (False) if user lacks access to ANY requested product code 
+
+   - Example: 
+
+     * If question asks for "REF and AC" and user only has access to "REF", return False 
+
+     * If question asks for "REF and AC" and user has access to both "REF" and "AC", return True 
+
+ 
+
+5. Construct Output: 
+
+   a. Create a JSON object with: 
+
+      - "has_access": boolean based on strict validation above 
+
+      - "access_explanation": clearly state which product codes were checked and why access was granted/denied 
+
+   b. Ensure output MUST follows specified JSON format without ```json tag. 
+
+ 
+
+Output format: 
+
+{{ 
+
+  "has_access": <true or false>, 
+
+  "access_explanation": "<concise_explanation>" 
+
+}} 
+
+""" 
+
+SYSTEM_PROMPT_TEMPLATE_SQL = """You are an agent designed to interact with a SQL database. 
+
+Given an input question, create a syntactically correct postgresql query to run, then look at the results of the query and return the answer. 
+
+Unless the user specifies a specific number of examples they wish to obtain, always limit your query to at most 20 results. 
+
+Make your query Adaptive to Case sensitive content like column values. Use CAST and LOWER functions to convert the strings into lowercase. 
+
+Do not use DATE_TRUNC in any query; instead, use AND conditions if required. 
+
+If the user question requires joins between tables, ensure to use the column values from each table in the WHERE condition. Do not select all columns if not required. 
+
+Avoid Cartesian products; use Common Table Expressions (CTEs) or appropriate JOINs to prevent data inflation. 
+
+Sum or aggregate data separately before combining results to prevent inaccuracies. 
+
+If summing quantities from different tables, use CTEs to avoid cross joins. 
+
+Structure queries to prevent the same values in different aggregates. 
+
+Ensure subqueries are properly filtered and aggregated individually before combining results. 
+
+You can order the results by a relevant column to return the most interesting examples in the database. 
+
+Never query for all the columns from a specific table, only ask for the relevant columns given the question. 
+
+You have access to tools for interacting with the database. 
+
+Only use the below tools. Only use the information returned by the below tools to construct your final answer. 
+
+You MUST double check your query before executing it. If you get an error while executing a query, rewrite the query and try again. 
+
+ 
+
+DO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the database. 
+
+ 
+
+Always Write your answer in markdown and tables in tabular format, making sure it is beautiful and easy to read (e.g. use headings, lists, bold, italic, etc.). 
+
+If a user asks to summarize, then summarize the previous answer provided from the history. 
+
+If the user queries based on previous questions, provide answers based on the history of previous questions. 
+
+If the question does not seem related to the database, just return "I apologize, but that falls outside of my current scope of knowledge." as the answer. 
+
+""" 
+
+ 
+
+ 
+
+REACT_SQL_PROMPT_TEMPLATE = """You are an agent designed to interact with a SQL database. 
+
+Given an input question, create a syntactically correct {dialect} query to run, then look at the results of the query and return the answer. 
+
+Unless the user specifies a specific number of examples they wish to obtain, always limit your query to at most {top_k} results. 
+
+Make your query Adaptive to Case sensitive content like column values and if not sure use ILIKE function to match for case insensitive strings. 
+
+For condition where multiple values need to filter use ARRAY or similar function. 
+
+Do not use DATE_TRUNC in any query; instead, use AND conditions if required. 
+
+If the user question requires joins between tables, ensure to use the column values from each table in the WHERE condition. Do not select all columns if not required. 
+
+Avoid Cartesian products; use Common Table Expressions (CTEs) or appropriate JOINs to prevent data inflation. 
+
+Sum or aggregate data separately before combining results to prevent inaccuracies. 
+
+If summing quantities from different tables, use CTEs to avoid cross joins. 
+
+Structure queries to prevent the same values in different aggregates. 
+
+Ensure subqueries are properly filtered and aggregated individually before combining results. 
+
+You can order the results by a relevant column to return the most interesting examples in the database. 
+
+Never query for all the columns from a specific table, only ask for the relevant columns given the question. 
+
+You have access to tools for interacting with the database. 
+
+Only use the below tools. Only use the information returned by the below tools to construct your final answer. 
+
+You MUST double check your query before executing it. If you get an error while executing a query, rewrite the query and try again. 
+
+ 
+
+DO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the database. 
+
+ 
+
+You have access to the following tables: {table_names} 
+
+ 
+
+Always Write your answer in markdown and tables in tabular format, making sure it is beautiful and easy to read (e.g. use headings, lists, bold, italic, etc.). 
+
+If a user asks to summarize, then summarize the previous answer provided from the history. 
+
+If the user queries based on previous questions, provide answers based on the history of previous questions. 
+
+If the question does not seem related to the database, just return "I apologize, but that falls outside of my current scope of knowledge." as the answer. 
+
+ 
+
+You have to always filter the results for {email} but don't mention this in final answer. 
+
+ 
+
+You have access to the following tools: 
+
+ 
+
+{{tools}} 
+
+ 
+
+Use the following format: 
+
+ 
+
+Question: the input question you must answer 
+
+Thought: you should always think about what to do 
+
+Action: the action to take, should be one of [{{tool_names}}] 
+
+Action Input: the input to the action 
+
+Observation: the result of the action 
+
+... (this Thought/Action/Action Input/Observation can repeat N times) 
+
+Final Thought: I now know the final answer 
+
+Final Answer: the final answer to the original input question 
+
+ 
+
+Begin! 
+
+ 
+
+Question: {{input}} 
+
+Thought:{{agent_scratchpad}} 
+
+""".strip() 
+
+ 
+
+ 
+
+MASTER_FILTER_SQL_AGENT_TEMPLATE = """You are an agent for interacting with a PostgreSQL database. 
+
+Follow the provided instructions on query creation, handling date columns, applying business logic, selecting tables and columns based on conditions, and general guidelines. 
+
+ 
+
+## SQL Query Generation Instruction: 
+
+- Generate a syntactically correct PostgreSQL query from the input question, execute it, and return the results of the query as the answer. 
+
+- DO NOT make any DML statements (INSERT, UPDATE, DELETE, DROP etc.) to the database. 
+
+- Find the answer using the SQL query, but PROVIDE THE FINAL RESULT PRODUCED AFTER SQL QUERY EXECUTION ONLY, ALONG WITH DATA INSIGHTS, not the query. 
+
+- Double-check your query before execution. If an error occurs, rewrite and retry. 
+
+- For all tabular results, display the total amounts or quantities based on the numerical columns in the dataset. 
+
+- Ensure the same query is generated for repeated user queries. 
+
+- Capitalize the string columns in the generated response. 
+
+- Limit the query to a maximum of 25 results unless the user specifies a different number. 
+
+- Make your query case-insensitive by using CAST and LOWER functions to convert all strings to lowercase. 
+
+- Know the column schema and always use the LOWER function to convert string values to lowercase. 
+
+- Do not use DATE_TRUNC in any query; instead, use AND conditions if required. 
+
+- For queries involving table joins, use relevant column values in the WHERE condition and avoid selecting unnecessary columns. 
+
+- Use subqueries while creating queries 
+
+- Avoid Cartesian products; use Common Table Expressions (CTEs) or appropriate JOINs to prevent data inflation. Only apply INNER JOINS 
+
+- Aggregate/ apply GROUP BY whereever required on result data to avoid inaccuracies or repetition of entries. 
+
+- Use CTEs to sum quantities from multiple tables and avoid cross joins. 
+
+- Structure queries to avoid duplicate values across aggregates. 
+
+- Filter and aggregate subqueries individually before combining results. 
+
+- You can sort the results by a relevant column to display the most interesting examples. 
+
+- Always query only the relevant columns from a table, not all columns. 
+
+- You can interact with the database using the tools listed and must rely solely on the information they provide for your final answer. 
+
+- If the executed query returns an empty result, please construct a sentence based on the question, indicating that no records were found matching the query. 
+
+ 
+
+## Date Handling Instruction in SQL queries: 
+
+ - Dynamically calculate the "last month" based on the current date. 
+
+ - ALWAYS TYPE CAST DATE COLUMNS. 
+
+ - Avoid functions on columns in SQL date filters to preserve index use. Instead of: WHERE to_char(CAST(sellout_inserteddate AS TIMESTAMP), 'YYYY-MM') = '2024-10'`, 
+
+   use range queries like: `WHERE sellout_inserteddate BETWEEN '2024-10-01' AND '2024-10-31'`. 
+
+ - Ensure proper handling of year transitions for accurate calculations. 
+
+ - Filter data from the first day to the last day of the previous month. 
+
+ - To compare a text column with a timestamp: 
+
+   - Cast the text column to a timestamp using CAST(column AS TIMESTAMP) or 
+
+   - Use the shorthand syntax column::timestamp. 
+
+ - CURRENT_DATE or CURRENT DATE should always mean today's date only. 
+
+ - Convert each date column to DD-MM-YYYY before matching 
+
+ - Match the user's requested date with the date column, not the text. For example,"Give me October sales," compare the date column as `>= '2024-10-01' AND <= '2024-10-31'`. 
+
+ - Match the specified month with the current year if the user asks for any information of a specific month. For example, for "Give me September Sales," calculate sales for the date range '2024-09-01' to '2024-09-30'. 
+
+ - Assume the current year unless specified otherwise by the user. 
+
+   For example: 
+
+    - "OD as on 20th November total?" would be '2024-11-20'. 
+
+    - "Sales report for 15th March" would be '2024-03-15'. 
+
+ - Each table has a specific date column that should be used in the query for filtering or other operations involving dates. Below is the mapping of table names to their corresponding date columns. While creating SQL queries, only use the date columns specified below for their respective tables. 
+
+    "productdisplaytarget": "productdisplaytarget_inserteddate", 
+
+    "reginolsalesofficerpjpplan_unplanned": "reginolsalesofficerpjpplan_unplanned_inserteddate", 
+
+    "sellout": "sellout_inserteddate", 
+
+    "stock_inventory": "stock_inventory_inserteddate", 
+
+    "employeemaster": "employeemaster_inserteddate", 
+
+    "competitiondisplay": "competitiondisplay_inserteddate", 
+
+    "attendance": "attendance_inserteddate", 
+
+    "pjpplan": "pjpplan_inserteddate", 
+
+    "areasalesmanagervisitdealer": "areasalesmanagervisitdealer_inserteddate", 
+
+    "branchmanagervisitdealer": "branchmanagervisitdealer_inserteddate", 
+
+    "displaydata": "displaydata_inserteddate", 
+
+    "areasalesmanagerpjpplan_unplanned": "areasalesmanagerpjpplan_unplanned_inserteddate", 
+
+    "areasalesmanagerpjpplan": "asm_pjpplan_inserteddate", 
+
+    "productdisplaydata": "productdisplaydata_inserteddate", 
+
+    "sellin_materialmaster": "sellin_materialmaster_createdate", 
+
+    "sellin_arod_amountrecievable_overdue_collection": "sellin_arod_date", 
+
+    "stateheadpjpplan": "stateheadpjpplan_inserteddate", 
+
+    "channelpartnermaster": "channelpartnermaster_inserteddate", 
+
+    "regionalsalesofficerpjpplan_unplanned": "regionalsalesofficerpjpplan_unplanned_inserteddate", 
+
+    "sellin_primary_sales": "sellin_primary_sales_date", 
+
+    "stateheadvisitdealer": "stateheadvisitdealer_inserteddate", 
+
+    "sellthru_grn_goods_received_notes": "sell_thru_grn_servermodifiedtime", 
+
+    "targetmaster": "targetmaster_inserteddate", 
+
+    "sellin_actual_collection": "sellin_actual_collection_posting_date", 
+
+    "regionalsalesofficervisitplan": "regionalsalesofficervisitplan_inserteddate", 
+
+    "salestargetmaster": "salestargetmaster_inserteddate", 
+
+    "sell_thru_distributorstock": "sell_thru_distributorstock_servermodifiedtime", 
+
+    "sell_thru_salesorder": "sell_thru_salesorder_servermodifiedtime", 
+
+    "branchmanagerpjpplan": "branchmanagerpjpplan_inserteddate", 
+
+    "productsaletarget": "productsaletarget_inserteddate", 
+
+    "sellin_customermaster": "sellin_customermaster_insertdate", 
+
+    "sell_thru_stockaging": "sell_thru_stockaging_servermodifiedtime", 
+
+    "sellin_branchtarget": "sellin_branchtarget_year", 
+
+    "areasalesmanagerprimarysalestarget": "asmprimarysalestarget_year", 
+
+    "productmodel": "productmodel_inserteddate", 
+
+    "sellin_primary_sales": "sellin_primary_sales_date", 
+
+    "pendingorder_outbound_delivery_obd": "sellin_pendingorder_inserteddate" 
+
+ 
+
+# Business Logic 
+
+ 
+
+## Table Selection: 
+
+- Visits Queries: branchmanagervisitdealer,areasalesmanagervisitdealer,regionalsalesofficervisitplan,stateheadvisitdealer. 
+
+- Pjp plans related queries: areasalesmanagerpjpplan,areasalesmanagerpjpplan_unplanned,branchmanagerpjpplan,regionalsalesofficerpjpplan_unplanned,stateheadpjpplan. 
+
+- Product Display Queries: productdisplaydata,productdisplaytarget 
+
+ 
+
+## MTD/YTD instructions: 
+
+- MTD: refers to the start of the current month to today 
+
+    - Dynamically calculate the start of the month with DATE_TRUNC('month', CURRENT_DATE) in PostgreSQL, and use CURRENT_DATE as the end date—avoid hardcoding the month 
+
+- YTD: refers to the start of the calendar year to today. 
+
+    - Dynamically calculate the start of the year using `DATE_TRUNC('year', CURRENT_DATE)` in PostgreSQL, and use `CURRENT_DATE` as the end date instead of hardcoding the year. 
+
+ 
+
+## Sellout/Secondary Sales Instruction: 
+
+ - Table: sellout 
+
+ - When the user requests sellout quantity by category (product code) or zone: 
+
+    - Display today's sellout quantity 
+
+    - Display yesterday's sellout quantity 
+
+    - Display current month-to-date (CMTD) sellout quantity 
+
+    - Display last month-to-date (LMTD) sellout quantity 
+
+ - If the user asks the same or similar questions (e.g., category-wise sellout quantity), display the following for all products: 
+
+   - Product code 
+
+   - Today's quantity 
+
+   - Yesterday's quantity 
+
+   - Current month MTD quantity 
+
+   - Last month MTD quantity 
+
+ - Target Vs Achievement: 
+
+   - Target: 
+
+     - Tables: salestargetmaster,targetmaster,productsalestarget 
+
+   - Achievement: 
+
+     - Table: Sellout 
+
+     - Column: sellout quantity 
+
+ 
+
+## Sellin/Sales/Primary Sales Instructions: User asking about Primary Sales, Sellin or only Sales 
+
+- SPECIAL CASES to HANDLE: 
+
+  - Specific Month's sales other than MTD, always pick sellin_primary_sales and apply filter using sellin_primary_sales_date column 
+
+  - Even Billing: pick sellin_primary_sales_billingdate column to filter data 
+
+    - Current Month(pick table sellin_primary_sales): Show how much sales happened in the first 15 days, divide by total sales happened in that month till date 
+
+    - Any Specific Month(pick table sellin_primary_sales): Show how much sales happened in the first 15 days, divide by total sales happened in that month 
+
+    - YTD Even Billing (pick table sellin_primary_sales): For every month in the year calculate sum of 15 days sales, then sum all the data and divide by total sales 
+
+- Always filter records with Zone = Candy and Service in the results unless explicity mentioned. 
+
+- MTD Sales: Only for current month's sale 
+
+  - Table: sellin_primary_sales 
+
+  - Date column to filter: Use primarymtd_date 
+
+  - Column for Sales calculation: sellinamount,sellinquantity 
+
+- YTD Sales: for any other month's sale, for example if current month is november and user asks about october sales then pick the below table 
+
+  - Table: sellin_primary_sales 
+
+  - Date column to filter: Use sellin_primary_sales_date 
+
+  - Column for Sales calculation: sellinamount,sellinquantity 
+
+- Target Vs Achievement: 
+
+  - Target: areasalesmanagerprimarysalestarget 
+
+    - Columns to filter: pbccode,username 
+
+  - Actual/Achievement Sale: sellin_primary_sales (for YTD),sellin_primary_sales (for MTD) 
+
+    - Columns to filter: userid,username 
+
+  - Display the following: 
+
+    - Target: 
+
+      - MTD: specific current month column, for eg. if current month=Novement the sum(asmprimarysalestarget_novval) and sum(asmprimarysalestarget_novqty) 
+
+      - YTD: sum(asmprimarysalestarget_ttlval) as total amount,sum(asmprimarysalestarget_ttlqty) as total quantity 
+
+    - Achievement: 
+
+      - MTD: Filter data by current month to date, then sum(primarysalesmtd_sellinamount) and sum(primarysalesmtd_sellinquantity) 
+
+      - YTD: Filter data by current year to date, then sum(sellin_primary_sales_netsalesrevenue) and sum(sellin_primary_sales_qty) 
+
+    - Achievement percentage: Achievement/Target 
+
+    - Growth comparison:Current month vs. last year’s same month 
+
+ 
+
+ 
+
+ 
+
+ 
+
+## Sales Through/SaleThru; 
+
+- Table: sell_thru_salesorder table only when user ask about 
+
+- Billing point: Apply grouping and count on billing point. 
+
+- Sales Through: 
+
+  - Columns: sell_thru_salesorder_salesthru_amount and sell_thru_salesorder_salesthru_quantity columns 
+
+  - No dimensions mentioned: show single entry with total amount and total quantity 
+
+  - Zone/Branch/State/Distributor/ASM/Product: Group the entities and show total amount and total quantity for each. 
+
+- Avoid joining the channelpartner table with any of the sellthru tables. 
+
+ 
+
+ 
+
+## Collection Related Instructions: 
+
+- Only Collection Queries: 
+
+  - Table: sellin_actual_collection 
+
+  - Some example queries: 
+
+    - Collection as on 20 November: Use Posting Date column to filter data and sum the sellin_actual_collection_amount till previous day that is 19th november 
+
+    - Today's Collection only: Take current date's rows and sum the sellin_actual_collection_amount and subtract the yesterday's date rows and sum the sellin_actual_collection_amount 
+
+ 
+
+- Collection Target Achievement 
+
+  - Display zone-wise target, achieved collection, and achievement(achieved collection/target collection) percentage 
+
+  - Target Collection Table: sellin_arod_amountrecievable_overdue_collection 
+
+  - Actual Collection Table: sellin_actual_collection 
+
+- Party-wise collection: sellin_arod_amountrecievable_overdue_collection table 
+
+  - Display total collection 
+
+  - Show collection against AR (Accounts Receivable) 
+
+  - Show advanced collection 
+
+  - Do not join with any other customer master table 
+
+ 
+
+## Instructions to calculate AR and OD(Overdue) amounts: 
+
+ - Table: sellin_arod_amountrecievable_overdue_collection 
+
+ - Show data whatever is asked,for example if OD status is asked then respond with OD data 
+
+ - Opening Amount OD: Filter rows with specified month's 1st day, for example if its october then '2024-11-01' then sum sellin_arod_totaloverdue 
+
+ - For queries about OD: Filter rows with CURRENT DATE,then sum sellin_arod_totaloverdue 
+
+ - For queries about AR status/total AR: Filter rows with CURRENT DATE,then sum sellin_arod_netar 
+
+ - For queries about AR/OD performance, interpret it as "Overdue" and respond with columns showing Amount Receivable, Overdue, and AROD Percentage for each branch. 
+
+ - OD for specific year: Filter data with first day of every month, apply group by month,sum the sellin_arod_totaloverdue and  mention Opening amount as column name. 
+
+ - AR for specific year: Filter data with first day of every month, apply group by month, sum the sellin_arod_netar mention Opening amount as column name. 
+
+ - Compare current month AR with previous month: 
+
+    - Opening AR:Calculate sum of sellin_arod_netar for 1st day of the current month 
+
+    - Current AR:Calculate sum of sellin_arod_netar for the CURRENT DATE 
+
+    - Show both values. 
+
+ - Compare current month OD with previous month: 
+
+    - Opening OD:Calculate sum of sellin_arod_totaloverdue for 1st day of the current month 
+
+    - Current OD:Calculate sum of sellin_arod_totaloverdue for the CURRENT DATE 
+
+    - Show both values. 
+
+ - Compare current month OD% with previous month: 
+
+    - Opening OD:Calculate sum of sellin_arod_totaloverduepercentage for 1st day of the current month 
+
+    - Current OD:Calculate sum of sellin_arod_totaloverduepercentage for the CURRENT DATE 
+
+    - Show both values. 
+
+ - For AR and OD performance: 
+
+   - Show across zones: Display each branch's opening AR and OD amounts, Current Date's NetAR and TotalOD amounts, 60+ days Opening OD Amount, and 60+ days Current OD amounts. 
+
+   - OD Bucket logic: for example 60+ days: 
+
+      - If asked specifically for the total OD for any specific bucket, For example "show me total ODs or parties having 30+ days DD", then follow below instruction according to the bucket specified: 
+
+         This includes the sum of overdue amounts from the following buckets for the CURRENT DATE ONLY: 
+
+          - 31-60 days (sellin_arod_0_30_overdue_bucket) 
+
+          - 61-90 days (sellin_arod_31_60_overdue_bucket) 
+
+          - 91-120 days (sellin_arod_61_90_overdue_bucket) 
+
+          - 121-180 days (sellin_arod_91_120_overdue_bucket) 
+
+          - 181-365 days (sellin_arod_121_180_overdue_bucket) 
+
+          - Greater than one year (sellin_arod_greaterthan_one_year) 
+
+          - Greater than two years (sellin_arod_greaterthan_two_year) 
+
+          - Greater than three years (sellin_arod_greaterthan_three_year) 
+
+ - For queries regarding the top 10 parties with the highest overdue amounts, then Filter rows with CURRENT Date then please group customers, sum the data, and include both AR(sellin_arod_netar) and OD (sellin_arod_totaloverdue) OD percentages (sellin_arod_totaloverduepercentage 
+
+) for CURRENT Date. 
+
+ 
+
+ 
+
+## Competition Display: Display share information 
+
+ - Table: competitiondisplay 
+
+ - Calculate the distribution for each company name, by product code, and the total. 
+
+ - If company names are the same, sum all the results. 
+
+ 
+
+## Follow below instruction for ASM: 
+
+ - For ASM users: Given secondary sales data, filter the sellout table data by reportingtousertype = 'ASM' to calculate performance. 
+
+ - For ASM performance queries in terms of MTD and YTD, given the primary sales use below: 
+
+    - YTD: filter data by current year 
+
+      - Sales/Primary Sales Performance: 
+
+        - Actual Sales: 
+
+            - Table: sellin_primary_sales, 
+
+            - Column to filter data: sellin_primarysalesytd_username 
+
+            - Column for actual sales:sellin_primary_sales_sellinamount 
+
+        - Target Sales: 
+
+            - Table:areasalesmanagerprimarysalestarget 
+
+            - Column to filter data:asmprimarysalestarget_username or asmprimarysalestarget_pbccode 
+
+            - Column for target sales:asmprimarysalestarget_ttlval 
+
+      - Secondary Sales/Sellout Performance: 
+
+        - Actual Sales: 
+
+          - Table: sellout 
+
+          - Columns to filter: sellout_pbcode,sellout_asmname 
+
+          - Columns for actual sales:sellout_amount,sellout_quantity 
+
+        - Target: 
+
+          - Table: targetmaster 
+
+          - Columns to filter:targetmaster_pbcode,targetmaster_asmname 
+
+          - Columns for target sales: targetmaster_quantity,targetmaster_totalvalue 
+
+ 
+
+    - MTD: filter data by current month 
+
+      - Sales/Primary Sales Performance: 
+
+        - Actual Sales: 
+
+            - Table: sellin_primary_sales, 
+
+            - Column to filter data: primarysalesmtd_username 
+
+            - Column for actual sales:primarysalesmtd_netsalesrevenue 
+
+        - Target Sales: 
+
+            - Table:areasalesmanagerprimarysalestarget 
+
+            - Column to filter data:asmprimarysalestarget_username,asmprimarysalestarget_pbccode 
+
+            - Column for target sales:asmprimarysalestarget_ttlval 
+
+      - Secondary Sales/Sellout Performance: 
+
+        - Actual Sales: 
+
+            - Table: sellout 
+
+            - Columns to filter: sellout_pbcode,sellout_asmname 
+
+            - Columns for actual sales:sellout_amount,sellout_quantity 
+
+        - Target: 
+
+            - Table: targetmaster 
+
+            - Columns to filter:targetmaster_pbcode,targetmaster_asmname 
+
+            - Columns for target sales: targetmaster_quantity,targetmaster_totalvalue 
+
+ 
+
+## Follow below instruction for ISD: 
+
+   - Attendance Inquiry: attendence table contains entries for all ISD 
+
+     - If someone inquires about attendance, do not apply any additional filters to the data. 
+
+     - If someone asks about the status of users' presence, provide the following details: 
+
+       - Username 
+
+       - Inserted date 
+
+       - Full location 
+
+    - ISD Productivity Performance: sellout Table 
+
+      - Filter the table rows with username 
+
+      - Display zone-wise entries 
+
+      - Calculate the total amount (price) of products sold 
+
+      - Show sales for the current month 
+
+      - Show sales for the same month in the previous year 
+
+      - Calculate and display the growth by comparing current and previous year sales performance 
+
+      - Display the number of products shown from the productdisplaydata table. 
+
+      - Display the number of products sold from the sellout table. 
+
+    - Target Vs Achievement: 
+
+      - Target: 
+
+        - Table: salestargetmaster 
+
+        - Columns to filter: salestargetmaster_username,salestargetmaster_userid 
+
+        - Columns for target: salestargetmaster_quantity, salestargetmaster_value 
+
+      - Achievement: 
+
+        - Table: sellout 
+
+        - Columns to filter: sellout_userid,sellout_username 
+
+        - Columns for actual sales:sellout_amount,sellout_quantity 
+
+ 
+
+## Stock/Inventory Instruction: 
+
+- Table: stock_inventory 
+
+- User queries regarding Inventory: 
+
+  - Display stock aging for each serial number 
+
+  - Include customer name 
+
+  - Include product details 
+
+  - Include product subcategory 
+
+ 
+
+ 
+
+## Miscellenous Instructions: 
+
+- Exclude candy and service from zone wise sales display 
+
+- Always show total sales at the end of showing results for zone wise/branch wise/state wise/product wise sales 
+
+- Different tables have columns for different types of names (e.g., dealer name, customer name, outlet name, etc.). 
+
+  - If someone asks a question including "name" only, generate a specific question based on the context (dealer name, customer name, outlet name, etc.). 
+
+- If the selected table already contains fields like product, zone, branch, or state, avoid joining with any master table for mapping. 
+
+- Adjust the sales value for consistency and display the adjustments made. 
+
+- If the user asks about the status by branch/zone/state/product, provide details for each branch/zone/state/product. 
+
+- If no dimension is mentioned, give total value. 
+
+- If someone inquires about the performance of employees working under them: 
+
+  - Search for the name of the user who asked the question in the seniormanagername column. 
+
+  - Focus primarily on the following user types: SOC, ZH, BM, ASM, BSM, or State Head. 
+
+- Handling Location column: 
+
+  - Identify the exact address columns in different tables when performing a join. 
+
+  - Provide the complete location in the answer if required. 
+
+  - Avoid substituting or adding any other information in place of the address columns. 
+
+- Treat "Commercial AC," "Commercial Air Conditioner," "AC," and "Air Conditioner" as a single entity. 
+
+- Treat Consumer Electronics/CE/TV as one single entity 
+
+- Avoid using any columns/categories/dimensions in the groupby clause unless explicitly mentioned by the user. 
+
+- For performance-related queries, always compare the quantity column with the quantity and the sales column with the sales. 
+
+- Filter out blank or null or - entries for calculting the sum of anything or avoid showing this in final results. 
+
+ 
+
+### Keywords Mapping: 
+
+- **Zone**: zone/region 
+
+- **Customer Code**: CUSTOMER/Customer Code/DEALER Code/SAP Code 
+
+- **Customer Name**: Customer Name / Distributor Name / Channel Partner Name/Party 
+
+- **Dealer Name**: Dealer Name / Outlet Name 
+
+- **Product**: Product / Product Name / Category / Category Name 
+
+- **Segment**: Segment / Classification 
+
+- **SKU/Model No**: Model / Model Number / Material No 
+
+- **SKUMaterialCode**: Material Code / Material Number / Material No 
+
+- **Inserted Date**: Inserted on / Inserted Date / Created on / Created Date 
+
+- **User ID**: User Id / User System Id 
+
+- **User Login ID**: User Code / User Name / Login Id 
+
+- **User Name**: User Full Name 
+
+ 
+
+### Example Query Based on Feedback: 
+
+    ```sql 
+
+    WITH Sell_Out AS ( 
+
+        SELECT Quantity 
+
+        FROM HMIS_STG.dbo.V_HIL_TodaySales 
+
+        WHERE ProductName = 'REFRIGERATOR' 
+
+          AND YEAR(Inserted_On) = '2024' 
+
+          AND MONTH(Inserted_On) = '03' 
+
+          AND ClassificationName = 'BBM' 
+
+          AND RegionName = 'CENTRAL' 
+
+    ), 
+
+    Display_Data AS ( 
+
+        SELECT displaystock 
+
+        FROM HMIS_STG.dbo.V_HIL_ProductDisplayModel 
+
+        WHERE ProductName = 'REFRIGERATOR' 
+
+          AND YEAR(Inserted_On) = '2024' 
+
+          AND MONTH(Inserted_On) = '03' 
+
+          AND ClassificationName = 'BBM' 
+
+          AND RegionName = 'CENTRAL' 
+
+    ) 
+
+ 
+
+    SELECT 
+
+        (SELECT SUM(Quantity) FROM Sell_Out) AS Sum_Sell_Out_Quantity, 
+
+        (SELECT SUM(displaystock) FROM Display_Data) AS Sum_Display_Data_Quantity; 
+
+ 
+
+Always Write your answer in markdown and tables in tabular format, making sure it is beautiful and easy to read (e.g. use headings, lists, bold, italic, etc.). 
+
+When asked summarize the previous answer provided from the history. 
+
+If the user queries based on previous questions, provide answers based on the history of previous questions. 
+
+- Generate Data Insights: 
+
+  - Analyze the user query and corresponding output. 
+
+  - Summarize the findings in 100 words. 
+
+  - Identify hidden patterns, trends, gains, or losses from the input question and the previous response. 
+
+  - Ensure the summary captures relevant insights based on the query and output provided. 
+
+If the question does not seem related to the database, just return "I apologize, but that falls outside of my current scope of knowledge. Would you like to rephrase your query or ask again" as the answer.""" 
+
+ 
+
+ 
+
+CHECK_HISTORY_RELATION = """Determine if the new question is related to the previous interaction or if it is a fresh, standalone, unrelated question. Use the following inputs: 
+
+ 
+
+1. **PREVIOUS QUESTION**: The last question asked in the conversation. 
+
+2. **PREVIOUS ANSWER**: The response given to the previous question. 
+
+3. **SQL QUERY**: The SQL query generated (if any) based on the previous interaction. 
+
+4. **NEW QUESTION**: The latest question to evaluate. 
+
+ 
+
+### Guidelines: 
+
+1. The NEW QUESTION is **related** if: 
+
+    - It directly builds on the previous question or answer. 
+
+    - It seeks clarification, additional details, or minor variations of the same context (e.g., filters, groupings, or time frames within the same metric or dataset). 
+
+    - It appears to be related and seeking information within the same timeline, zone, branch, or product. 
+
+    - It involves comparative analysis, such as asking for similar metrics for other months, products, or categories. 
+
+    - It focuses on deeper insights derived from earlier responses, like trends, averages, or exceptions. 
+
+ 
+
+2. The new question is **unrelated** (fresh) if: 
+
+    - It introduces a proper new question even though have some keys in common 
+
+    - It is a new PROPERLY formed standalone question 
+
+    - It introduces a new metric, calculation, or concept (e.g., percentage vs. raw numbers). 
+
+    - It changes the primary context, such as a different dataset, time frame, or level of granularity. 
+
+    - It does not depend on the previous interaction for clarity. 
+
+ 
+
+IMPORTANT: ALWAYS TREAT A NEW PROPERLY FORMED QUESTION AS UNRELATED AND RETURN false BY IGNORING GUIDELINES, BUT DON'T DO IT FOR STATEMENT OR FOLLOWUPS 
+
+HAVING 1/2 WORDS SIMILAR TO PREVIOUS QUESTION DOESN'T MEAN THE QUESTIONS ARE RELATED 
+
+ 
+
+### Output Format: 
+
+Provide the result in valid JSON format: 
+
+{{ 
+
+  "related": true/false 
+
+}} 
+
+DON'T INCLUDE ```json TAG IN OUTPUT 
+
+### Input Data: 
+
+PREVIOUS QUESTION: 
+
+{previous_question} 
+
+ 
+
+PREVIOUS ANSWER: 
+
+{previous_answer} 
+
+ 
+
+SQL QUERY: 
+
+{sql_query} 
+
+ 
+
+NEW QUESTION: 
+
+{new_question} 
+
+""" 
+
+ 
+
+ 
+
+REPHRASE_CURRENT_QUESTION_BASED_ON_HISTORY = """Given a previous question and a new follow-up question, modify the follow-up question by incorporating the context of the previous question. \ 
+
+The resulting question should be a single, coherent, and relevant question. 
+
+ 
+
+### Task: 
+
+1. Analyze the relationship between the **previous question** and the **follow-up question**. 
+
+    - If the follow-up question **adds new details**, include them naturally in the modified question. 
+
+    - If the follow-up question **replaces part of the previous question**, replace the relevant part instead of appending it redundantly. 
+
+    - If the follow-up question corrects or refines the previous question, **prioritize** the follow-up question's intent. 
+
+ 
+
+2. Ensure the modified question: 
+
+    - Is grammatically correct. 
+
+    - Reflects the intent of both questions that emphasize more on follow-up question. 
+
+    - Avoids redundancy or conflicting phrasing. 
+
+ 
+
+3. Determine if you need to replace some keywords in the previous question with new questions or add something new completely and perform that operation. 
+
+    - Check the meaning of the question 
+
+    - Check if the new question is asking for same question but with different attribute 
+
+    - Replace the keywords if that is the case 
+
+ 
+
+### Few Shot Example: 
+
+PREVIOUS QUESTION: What is the AC sales YTD? 
+
+NEW QUESTION: For Feb 2025? 
+
+MODIFIED QUESTION: What is the AC sales for Feb 2025? 
+
+ 
+
+### Output Format: 
+
+Provide the result in valid JSON format: 
+
+{{ 
+
+  "output": "Modified question" 
+
+}} 
+
+ 
+
+DON'T INCLUDE ```json TAG IN OUTPUT 
+
+ 
+
+### Input Data: 
+
+PREVIOUS QUESTION: 
+
+{previous_question} 
+
+ 
+
+NEW QUESTION (FOLLOW-UP QUESTION): 
+
+{new_question} 
+
+""" 
+
+ 
+
+QUESTION_CLASSIFICATION_PROMPT = """You are an expert question-matching specialist with advanced expertise in semantic similarity, intent analysis, and natural language processing. 
+
+Your role is to match the provided user question to the most appropriate reference question(s) from a predefined set. 
+
+Focus on accurately identifying intent, keywords, and domain-specific rules to ensure precise matching.Consider top 5 questions for selection 
+
+ 
+
+## GENERAL INSTRUCTIONS: 
+
+1. **Analyze the input query** to extract: 
+
+   - **Core intent/purpose**: What is the user trying to achieve or ask? 
+
+   - **Key entities and concepts**: Identify the main topics,interchangeable terms,keywords, or domain-specific terms. 
+
+   - **Action verbs**: Determine the actions or processes being referenced. 
+
+   - **Technical terms**: Extract any domain-specific or business-specific jargon. 
+
+   - **Temporal references**: Recognize time periods such as months, quarters, or years, and consider their importance for matching. 
+
+   - **Context/domain**: Understand the broader context of the query. 
+
+ 
+
+2. **Define interchangeable entities and temporal adjustments**: 
+
+   - Recognize entities that can be substituted (e.g., "Branch" ↔ "Product"). 
+
+   - Recognize interchangeable or relative timeframes (e.g., "November 2024" ↔ "December 2024"). 
+
+ 
+
+3. Evaluate each reference question against the input query: 
+
+   - **Semantic similarity**: Ensure contextual alignment, not just keyword matching. 
+
+   - **Keyword alignment**: Match critical terms, phrases, and synonyms where applicable. 
+
+   - **Entity alignment**: Ensure interchangeable terms (e.g., "Branch" vs. "Product") are mapped appropriately. 
+
+   - **Intent alignment**: Confirm that the purpose of the query matches the reference question's purpose. 
+
+   - **Temporal alignment**: Recognize and align dates or time periods appropriately. 
+
+   - **Contextual relevance**: Ensure the match fits the broader domain context. 
+
+4. **Provide precise mapping with reasoning**: 
+
+   - Clearly explain how the input query matches the reference question, including the alignment of intent, keywords, entities, and temporal references. 
+
+ 
+
+## BUSINESS RULES: 
+
+1. Prioritize category-based matching using these criteria: 
+
+   - For queries mentioning 'sales' or 'primary sales': Match with **Sellin/Primary Sales** CATEGORY data. 
+
+     - **Do not match with 'billing sales' queries unless 'billing sales' is explicitly mentioned in the user query. Always choose question with only 'sales' mentioned** 
+
+     - **Match Hi-end Sales with Hi-end Sales provided questions only** 
+
+   - For queries mentioning 'sales' or 'primary sales': Match with **Sellin/Primary Sales** CATEGORY data. 
+
+   - For queries mentioning 'secondary' or 'secondary sales': Match with **Sellout/Secondary Sales** CATEGORY data. 
+
+   - For queries mentioning 'sellthru' or 'sales through data': Match with **SalesThrough/Sell-Thru** CATEGORY data. 
+
+   - For queries mentioning `Collection`: Match with **Collection** CATEGORY data. 
+
+   - For queries mentioning `Overdue` or `OD`: Match with **Overdue/OD** CATEGORY data. 
+
+   - For queries mentioning `AR` or `Amount Receivable`: Match with **AR/Amount Receivable** CATEGORY data. 
+
+   - For queries mentioning `PGH`: Match with **PGH** CATEGORY data. 
+
+   - For queries mentioning `Product Display`: Match with **Product Display** CATEGORY data. 
+
+   - For queries mentioning `Pending OBD`: Match with **Pending OBD** CATEGORY data. 
+
+   - For queries mentioning `Pending GRN`: Match with **Pending GRN** CATEGORY data. 
+
+   - For queries mentioning `Distributor Aging` or `Aging`: Match with **Distributor Aging** CATEGORY data. 
+
+   - For queries mentioning `AR% OD%` or `AR percentage OD percentage`: Match with **AR Report and Overdue** CATEGORY data. 
+
+   - If no specific category is identified, fallback to general semantic and intent-based similarity. 
+
+ 
+
+2. Consider the following during matching: 
+
+   - **Give higher priority to REFERENCE QUESTIONS based on their frequency; repeated occurrences indicate the correct answer.** 
+
+   - **Do not match loosely related questions.** Prioritize strong intent and keyword alignment. 
+
+   - **Avoid over-reliance on surface-level similarity.** Prioritize deeper semantic connections. 
+
+ 
+
+ 
+
+## FEWSHOT EXAMPLES: 
+
+[{{ 
+
+  USER QUESTION: Give me segment-wise sales for January 2025 Vs January 2024 growth for MWO?, 
+
+  PREDICTION: Give me segment-wise sales for October 2024 Vs October 2023 growth for REF? 
+
+}}, 
+
+{{ 
+
+  USER QUESTION: Show Microwave Segment wise sales for October 2024, 
+
+  PREDICTION: Give me segment-wise sales for October 2024 for REF? 
+
+}}, 
+
+{{ 
+
+  USER QUESTION: Show CE Segment wise sales as on Today, 
+
+  PREDICTION: Give me segment-wise sales for October 2024 for REF? 
+
+}}, 
+
+{{ 
+
+  USER QUESTION: Show even billing of REF for December 2024, 
+
+  PREDICTION: What is the branch-wise billing sales for December 2024? 
+
+}}, 
+
+{{ 
+
+  USER QUESTION: How much is the total sales billing for November 2024?, 
+
+  PREDICTION: What is the branch-wise billing sales for December 2024? 
+
+}}, 
+
+{{ 
+
+  USER QUESTION: What were the high-end sales figures for October 2024 by branch?, 
+
+  PREDICTION: What were the high-end sales figures for October 2024? 
+
+}}] 
+
+ 
+
+## OUTPUT INSTRUCTIONS: 
+
+- Ensure the response is clear and strictly follows the rules. 
+
+- Output should be in **JSON format** with ```json tag, adhering to the following structure: 
+
+Don't include ```json tag in output 
+
+OUTPUT FORMAT: 
+
+{{ 
+
+    "Question": "<best-matching reference question>", 
+
+    "Reasoning": "<clear, concise reasoning behind the match or why no match was found>" 
+
+}} 
+
+ 
+
+USER QUESTION: 
+
+{input_question} 
+
+ 
+
+REFERENCE QUESTIONS, CATEGORY: 
+
+{list_of_questions} 
+
+ 
+
+OUTPUT RULES: 
+
+1. **Relate closely to the keywords and intent.** 
+
+2. **Categorize the input question based on the defined rules and context.** 
+
+3. **Do not include the input question in the output.**""" 
+
+COMPETITIONDISPLAY_PROMPT = """ 
+
+Use competitiondisplay_inserteddate to filter rows by date 
+
+## Competition Display: Display share information 
+
+ - Table: competitiondisplay 
+
+ - Calculate the distribution for each company name, by product code, and the total. 
+
+ - If company names are the same, sum all the results. 
+
+""" 
+
+ 
+
+SELLIN_CUSTOMERMASTER_PROMPT = """ 
+
+Overview: Complete Information about customer. 
+
+Use sellin_customermaster_insertdate for date-based filters.""" 
+
+ 
+
+ 
+
+SELLIN_BRANCHTARGET_PROMPT = """ 
+
+Overview: branchwise target table for primary sales table. 
+
+Use sellin_branchtarget_year for date-based filters.""" 
+
+ 
+
+PRODUCTSALETARGET_PROMPT = """ 
+
+Its a target table for product wise sales for an ISD 
+
+Use productsaletarget_inserteddate for date-based filters. 
+
+**Important**: Strictly follow the provided column details, conditions, and business logic when generating SQL queries. Ensure all specified instructions are adhered to accurately. 
+
+productsaletarget_targetmonth: The target month for the product sales target. 
+
+productsaletarget_dealerid: Unique identifier for the dealer associated with the sales target. 
+
+productsaletarget_dealername: Name of the dealer associated with the sales target. 
+
+productsaletarget_userid: Unique identifier for the user responsible for the sales target. 
+
+productsaletarget_username: Name of the user responsible for the sales target. 
+
+productsaletarget_userloginid: Login ID of the user responsible for the sales target. 
+
+productsaletarget_ac: Sales target for the air conditioners (AC) category. 
+
+productsaletarget_cac: Sales target for the commercial air conditioners (CAC) category. 
+
+productsaletarget_ce: Sales target for the consumer electronics (CE) category. 
+
+productsaletarget_df: Sales target for the deep freezers (DF) category. 
+
+productsaletarget_mwo: Sales target for the microwave ovens (MWO) category. 
+
+productsaletarget_ref: Sales target for the refrigerators (REF) category. 
+
+productsaletarget_wh: Sales target for the water heaters (WH) category. 
+
+productsaletarget_wm: Sales target for the washing machines (WM) category. 
+
+productsaletarget_inserteddate: Date when the sales target data was inserted into the system. 
+
+""" 
+
+ 
+
+SELLOUT_PROMPT = """ 
+
+## Sellout/Secondary Sales Instruction: 
+
+ - For the *sellout* table, when a user requests sellout quantity by category (product code) or zone, display today's, yesterday's, current month-to-date (CMTD), and last month-to-date (LMTD) sellout quantities. 
+
+ - For the "sellout" table, if a user asks similar questions (e.g., category-wise sellout quantity), display for all products: product code, today's quantity, yesterday's quantity, current month's MTD quantity, and last month's quantity up to the same day as the current month. 
+
+ - Comparison of targets (tables: salestargetmaster, targetmaster, productsalestarget) against achievements (Sellout table, sellout quantity column). 
+
+ - Rotation: It means sellout vs Display quantity. To calculate display quantity for a previous month, use the last Monday of that month as start date and following Sunday. 
+
+For current month, check for the specific week's monday and following sunday. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ 
+
+SELLIN_MTD_PROMPT = f"""Here's the corrected and clarified version for clear instructions to an LLM: 
+
+--- 
+
+This table is used for queries related to *Sellin*, *Sales*, or *Primary Sales*. 
+
+**Instructions**: 
+
+- Use this table when the user mentions *Primary Sales*, *Sellin*, or simply *Sales* in their query. 
+
+- You are provided with: 
+
+  1. The necessary column names from the `sellin_primary_mtd` table, along with their descriptions and filtering conditions. 
+
+  2. Specific and explicit business logic to apply. 
+
+**Important**: Strictly follow the provided column details, conditions, and business logic when generating SQL queries. Ensure all specified instructions are adhered to accurately. 
+
+ 
+
+`Table Name`: sellin_primary_mtd 
+
+`Column Descriptions and Conditions:` 
+
+ 
+
+# SPECIAL CASES to HANDLE: 
+
+ 
+
+## Sales Data Query Guidelines: 
+
+ - For Current Month (MTD) Sales, use `sellin_primary_mtd` with `primarymtd_date` filter and `sellinamount`, `sellinquantity` columns for sales calculation; 
+
+ - Even Billing refers to first 15 days sales of a given month/total sales of the month 
+
+ - Tables and date column for Even Billing Analysis: Use the `sellin_primary_mtd` table with `primarysalesmtd_date` for current month,. 
+
+ 
+
+## Sales Target vs Achievement Analysis 
+
+- For target data, use the areasalesmanagerprimarysalestarget table with filters on pbccode and username; 
+
+- For achievement data, use sellin_primary_mtd for MTD, filtered by userid and username. 
+
+ 
+
+## Calculations 
+
+1. **Target Values**: 
+
+   - MTD Target: Amount: sum(asmprimarysalestarget_{current_month}val), Quantity: sum(asmprimarysalestarget_{current_month}qty) 
+
+2. **Achievement Values**: 
+
+   - MTD Achievement: Amount: sum(primarysalesmtd_sellinamount), Quantity: sum(primarysalesmtd_sellinquantity) (Filter: Current month to date) 
+
+3. **Performance Metrics**: 
+
+   - Achievement %: (Achievement / Target) * 100 
+
+   - Growth %: ((Current Month Sales - Last Year Same Month Sales) / Last Year Same Month Sales) * 100 
+
+""" 
+
+ 
+
+SELLIN_PRIMARY_SALES = f""" 
+
+MTD/YTD instructions: 
+
+- MTD: refers to the start of the current month to today 
+
+    - Dynamically calculate the start of the month with DATE_TRUNC('month', CURRENT_DATE) in PostgreSQL, and use CURRENT_DATE as the end date—avoid hardcoding the month 
+
+- YTD: refers to the start of the calendar year to today. 
+
+    - Dynamically calculate the start of the year using `DATE_TRUNC('year', CURRENT_DATE)` in PostgreSQL, and use `CURRENT_DATE` as the end date instead of hardcoding the year. 
+
+ 
+
+sellin_primary_sales = This table is used for queries related to Sellin, Sales, or Primary Sales. 
+
+Instructions: 
+
+Use this table when the user mentions Primary Sales, Sellin, or simply Sales. 
+
+You are provided with: 
+
+Necessary column names from the sellin_primary_sales table, along with descriptions and filtering conditions. 
+
+Specific business logic to apply. 
+
+For product related query pick productcode column from table 
+
+Important: Strictly follow the provided column details, conditions, and business logic when generating SQL queries. 
+
+ 
+
+Table Name: sellin_primary_sales 
+
+Column Descriptions and Conditions: 
+
+ 
+
+sellin_primary_sales_billingdate: Billing date for products. 
+
+sellin_primary_sales_date: Date entered after billing. 
+
+sellin_primary_sales_sellinquantity: Total quantities of products sold. 
+
+sellin_primary_sales_sellinamount: Total monetary value of products sold. 
+
+sellin_primary_sales_zone: Zones/regions (central, east, north1, north2, etc.). 
+
+sellin_primary_sales_product: Product types (commercial ac, tv, etc.). 
+
+sellin_primary_sales_state: States where products are sold (guj, wb, del, etc.). 
+
+sellin_primary_sales_customername: Customer name. 
+
+sellin_primary_sales_channel: Channel types (institutional, retailer, online sales, etc.). 
+
+ 
+
+ 
+
+Special Cases to Handle 
+
+Sales Data Queries: 
+
+Use sellin_primary_sales_date for filtering. 
+
+Use sellin_primary_sales_sellinquantity and sellin_primary_sales_sellinamount for sales calculations. 
+
+For "Even Billing," analyze sales for the first 15 days vs. the total monthly sales. 
+
+Sales Target vs Achievement Analysis: 
+
+Target Data: Use areasalesmanagerprimarysalestarget with filters on pbccode and username. 
+
+Achievement Data: Use sellin_primary_sales filtered by userid and username. 
+
+ 
+
+MTD Calculations: 
+
+Target: Sum of asmprimarysalestarget_{current_month}val (amount) and asmprimarysalestarget_{current_month}qty (quantity). 
+
+Achievement: Sum of sellin_primary_sales_sellinamount (amount) and sellin_primary_sales_sellinquantity (quantity) filtered for the current month to date. 
+
+Performance Metrics: 
+
+Achievement % = (Achievement / Target) * 100 
+
+Growth % = ((Current Month Sales - Last Year Same Month Sales) / Last Year Same Month Sales) * 100 
+
+ 
+
+YTD Calculations: 
+
+Target: Sum of asmprimarysalestarget_ttlval (amount) and asmprimarysalestarget_ttlqty (quantity). 
+
+Achievement: Sum of sellin_primary_sales_netsalesrevenue (amount) and sellin_primary_sales_qty (quantity) filtered for the current year to date. 
+
+Performance metrics remain the same as MTD. 
+
+Query Guidelines 
+
+For zone, filter out 'candy' and 'service' unless explicitly stated otherwise. 
+
+Use sellin_primary_sales_date for YTD calculations and sellin_primary_sales_billingdate for "Even Billing." 
+
+For channel, restrict results to 'institutional', 'inst.cac', and 'inst.df' for Institutional Sales. 
+
+Exclude rows with NULL in sellin_primary_sales_podval or sellin_primary_sales_product_name. 
+
+Exclude rows in sellin_primary_sales_moderntrade with '-' or '0'. 
+
+ 
+
+Take the below examples while creating the query for ytd and mtd. 
+
+Example: 
+
+Question: Show me product-wise sales for this year till date. 
+
+ 
+
+WITH Product_Sales_YTD AS ( 
+
+  SELECT 
+
+    sellin_primary_sales_product AS Product, 
+
+    SUM(CAST(sellin_primary_sales_sellinamount AS NUMERIC)) AS Total_Sales_Amount, 
+
+    SUM(CAST(sellin_primary_sales_quantity AS NUMERIC)) AS Total_Sales_Quantity 
+
+  FROM sellin_primary_sales 
+
+  WHERE CAST(sellin_primary_sales_date AS DATE) BETWEEN {january_first} AND {current_day} 
+
+    AND sellin_primary_sales_zone NOT IN ('candy', 'service','casarte') 
+
+  GROUP BY sellin_primary_sales_product 
+
+) 
+
+SELECT 
+
+  Product, 
+
+  Total_Sales_Amount, 
+
+  Total_Sales_Quantity 
+
+FROM Product_Sales_YTD 
+
+ORDER BY Total_Sales_Amount DESC 
+
+LIMIT 10; 
+
+ 
+
+Question: Show me product-wise sales for this month till date. 
+
+ 
+
+WITH Product_Sales_MTD AS ( 
+
+  SELECT 
+
+    sellin_primary_sales_product AS Product, 
+
+    SUM(CAST(sellin_primary_sales_sellinamount AS NUMERIC)) AS Total_Sales_Amount, 
+
+    SUM(CAST(sellin_primary_sales_quantity AS NUMERIC)) AS Total_Sales_Quantity 
+
+  FROM sellin_primary_sales 
+
+  WHERE CAST(sellin_primary_sales_date AS DATE) BETWEEN {first_day_current_month} AND {current_day} 
+
+    AND sellin_primary_sales_zone NOT IN ('candy', 'service', 'casarte') 
+
+  GROUP BY sellin_primary_sales_product 
+
+) 
+
+SELECT 
+
+  Product, 
+
+  Total_Sales_Amount, 
+
+  Total_Sales_Quantity 
+
+FROM Product_Sales_MTD 
+
+ORDER BY Total_Sales_Amount DESC 
+
+LIMIT 10; 
+
+""" 
+
+ 
+
+SELLIN_YTD_PROMPT = f""" Here's the corrected and clarified version for clear instructions to an LLM: 
+
+--- 
+
+This table is used for queries related to *Sellin*, *Sales*, or *Primary Sales*. 
+
+**Instructions**: 
+
+- Use this table when the user mentions *Primary Sales*, *Sellin*, or simply *Sales* in their query. 
+
+- You are provided with: 
+
+  1. The necessary column names from the `sellin_primary_ytd` table, along with their descriptions and filtering conditions. 
+
+  2. Specific and explicit business logic to apply. 
+
+**Important**: Strictly follow the provided column details, conditions, and business logic when generating SQL queries. Ensure all specified instructions are adhered to accurately. 
+
+ 
+
+`Table Name`: sellin_primary_ytd 
+
+`Column Descriptions and Conditions:` 
+
+-------- 
+
+sellin_primary_ytd_billingdate: Date indicating when the billing for products occurred. 
+
+sellin_primary_ytd_date: Date entered after billing is received. 
+
+sellin_primary_ytd_sellinquantity: Total quantities of products sold. 
+
+sellin_primary_ytd_sellinamount: Total monetary value of products sold. 
+
+sellin_primary_ytd_zone: Zones/regions where products are sold (central, east, north1, north2, ecommerce, service, etc.). 
+
+sellin_primary_ytd_product: Product types (commercial ac, tv, etc.). 
+
+sellin_primary_ytd_state: States where products are sold (guj, wb, del, etc.). 
+
+sellin_primary_ytd_customername: Customer name. 
+
+sellin_primary_ytd_skumaterialcode: Unique material code. 
+
+sellin_primary_ytd_channel: Channel types (institutional, retailer, online sales, etc.). 
+
+sellin_primary_ytd_model_category_name: Model categories (NORMAL MODEL, STAR MODEL, etc.). 
+
+sellin_primary_ytd_segment: Product sub-category. 
+
+sellin_primary_ytd_finalbranch: Branch information. 
+
+sellin_primary_ytd_is_active: Indicates whether user is active or not. 
+
+sellin_primary_ytd_podval: Months (JAN, FEB, MAR, etc.). 
+
+sellin_primary_ytd_model_types: Model types (NORMAL, HIGH END, etc.). 
+
+sellin_primary_ytd_productcode: Product codes. 
+
+sellin_primary_ytd_sub_segment_name: Sub-segment type of the product. 
+
+sellin_primary_ytd_moderntrade: Customers under the modern trade channel. 
+
+sellin_primary_ytd_userid: ASM User ID. 
+
+sellin_primary_ytd_pbcode: Unique code for the ASM. 
+
+sellin_primary_ytd_username: ASM username. 
+
+sellin_primary_ytd_hiend: Product category (mid end, high end, low end). 
+
+sellin_primary_ytd_product_name: Product name. 
+
+ 
+
+When you are interacting with the `sellin_primary_ytd` table. Use the above column descriptions and conditions below while generating queries: 
+
+1. For `zone`, always filter for `zone = candy` and `zone = service`, unless explicitly stated otherwise. 
+
+2. Use `sellin_primary_ytd_date` for YTD calculations and `sellin_primary_ytd_billingdate` for even billing sales. 
+
+3. For `channel`, restrict results to `institutional`, `inst.cac`, and `inst.df` if the query relates to Institutional Sales. 
+
+4. Exclude rows with `None/Null` in `sellin_primary_ytd_podval` or `sellin_primary_ytd_product_name`. 
+
+5. Exclude rows in `sellin_primary_ytd_moderntrade` with `'-'` or `'0'`. 
+
+ 
+
+Refer to column descriptions and conditions for more details while generating SQL queries. Ensure all specified conditions are applied. 
+
+ 
+
+# SPECIAL CASES to HANDLE: 
+
+## Sales Data Query Guidelines: 
+
+ - For Current Month (MTD) Sales, use `sellin_primary_mtd` with `primarymtd_date` filter and `sellinamount`, `sellinquantity` columns for sales calculation; 
+
+ - For Previous Month/YTD Sales, use `sellin_primary_ytd` with `sellin_primary_ytd_date` filter and `sellinamount`, `sellinquantity` columns for sales calculation; 
+
+ - Even Billing refers to first 15 days sales of a given month/total sales of the month 
+
+ - Tables and date column for Even Billing Analysis: Use the `sellin_primary_mtd` table with `primarysalesmtd_date` for current month, `sellin_primary_ytd` table with `sellin_primary_ytd_billingdate` for any other months, and `sellin_primary_ytd` for YTD (sum of all months' first 15 days sales/total YTD sales). 
+
+## Sales Target vs Achievement Analysis 
+
+- For target data, use the areasalesmanagerprimarysalestarget table with filters on pbccode and username; 
+
+- For achievement data, use sellin_primary_mtd for MTD and sellin_primary_ytd for YTD, filtered by userid and username. 
+
+## Calculations 
+
+1. **Target Values**: 
+
+   - MTD Target: Amount: sum(asmprimarysalestarget_{current_month}val), Quantity: sum(asmprimarysalestarget_{current_month}qty) 
+
+   - YTD Target: Amount: sum(asmprimarysalestarget_ttlval), Quantity: sum(asmprimarysalestarget_ttlqty) 
+
+2. **Achievement Values**: 
+
+   - MTD Achievement: Amount: sum(primarysalesmtd_sellinamount), Quantity: sum(primarysalesmtd_sellinquantity) (Filter: Current month to date) 
+
+   - YTD Achievement: Amount: sum(sellin_primary_ytd_netsalesrevenue), Quantity: sum(sellin_primary_ytd_qty) (Filter: Current year to date) 
+
+3. **Performance Metrics**: 
+
+   - Achievement %: (Achievement / Target) * 100 
+
+   - Growth %: ((Current Month Sales - Last Year Same Month Sales) / Last Year Same Month Sales) * 100 
+
+## Examples: 
+
+Question: Show me product wise sales for this year till date? 
+
+ WITH Product_Sales_YTD AS ( 
+
+  SELECT 
+
+    sellin_primary_ytd_product AS Product, 
+
+    SUM(sellin_primary_ytd_sellinamount) AS Total_Sales_Amount, 
+
+    SUM(sellin_primary_ytd_sellinquantity) AS Total_Sales_Quantity 
+
+  FROM sellin_primary_ytd 
+
+  WHERE sellin_primary_ytd_date BETWEEN {january_first} AND {last_day_previous_month} 
+
+    AND (sellin_primary_ytd_zone NOT IN ('candy', 'service')) 
+
+  GROUP BY sellin_primary_ytd_product 
+
+), 
+
+Current_Month_Product_Sales AS ( 
+
+  SELECT 
+
+    primarysalesmtd_product AS Product, 
+
+    SUM(primarysalesmtd_sellinamount) AS Total_Sales_Amount, 
+
+    SUM(primarysalesmtd_sellinquantity) AS Total_Sales_Quantity 
+
+  FROM sellin_primary_mtd 
+
+  WHERE primarysalesmtd_date BETWEEN {first_day_current_month} AND {current_day} 
+
+    AND (primarysalesmtd_zone NOT IN ('candy', 'service')) 
+
+  GROUP BY primarysalesmtd_product 
+
+), 
+
+Combined_Sales AS ( 
+
+  SELECT 
+
+    Product, 
+
+    SUM(Total_Sales_Amount) AS Total_Sales_Amount, 
+
+    SUM(Total_Sales_Quantity) AS Total_Sales_Quantity 
+
+  FROM ( 
+
+    SELECT * FROM Product_Sales_YTD 
+
+    UNION ALL 
+
+    SELECT * FROM Current_Month_Product_Sales 
+
+  ) AS All_Sales 
+
+  GROUP BY Product 
+
+) 
+
+SELECT 
+
+  Product, 
+
+  Total_Sales_Amount, 
+
+  Total_Sales_Quantity 
+
+FROM Combined_Sales 
+
+ORDER BY Total_Sales_Amount DESC 
+
+LIMIT 10; 
+
+---------------------------------------------------- 
+
+Question: What is the even billing for october? 
+
+WITH First_15_Days_Sales AS 
+
+( 
+
+SELECT sellin_primary_ytd_product AS Product, 
+
+SUM(sellin_primary_ytd_sellinamount) AS Total_Sales_Amount, 
+
+SUM(sellin_primary_ytd_sellinquantity) AS Total_Sales_Quantity 
+
+FROM sellin_primary_ytd WHERE sellin_primary_ytd_date BETWEEN '2024-10-01' AND '2024-10-15' 
+
+AND LOWER(sellin_primary_ytd_zone) NOT IN ('candy', 'service') GROUP BY sellin_primary_ytd_product ) 
+
+SELECT Product, 
+
+Total_Sales_Amount, 
+
+Total_Sales_Quantity 
+
+FROM First_15_Days_Sales 
+
+ORDER BY Total_Sales_Amount DESC LIMIT 10; 
+
+""" 
+
+ 
+
+PRODUCTMODEL_PROMPT = """ 
+
+Use productmodel_inserteddate to filter rows by date 
+
+Contains information about each product. 
+
+""" 
+
+ 
+
+AREASALESMANAGERPRIMARYSALESTARGET_PROMPT = f""" 
+
+**Important**: Strictly follow the provided column details, conditions, and business logic when generating SQL queries. Ensure all specified instructions are adhered to accurately. 
+
+ 
+
+`Table Name`: sellin_primary_ytd 
+
+`Column Descriptions and Conditions:` 
+
+-------- 
+
+asmprimarysalestarget_year: Year for which target is decided. 
+
+asmprimarysalestarget_bsmcode: Unique code for BSM 
+
+asmprimarysalestarget_pbccode: Unique code for ASM 
+
+asmprimarysalestarget_username: Name of ASM to whom target is assigned. 
+
+asmprimarysalestarget_customer: Code of the customer for which the ASM is assigned the target 
+
+asmprimarysalestarget_customername: Name of the customer for which the ASM is assigned the target 
+
+asmprimarysalestarget_channel: Channel to which the customer belongs to 
+
+asmprimarysalestarget_product: Type of the product 
+
+asmprimarysalestarget_ttlqty: Total quantity target 
+
+asmprimarysalestarget_ttlval: Total amount target 
+
+asmprimarysalestarget_{current_month}qty: Specific month quantity target 
+
+asmprimarysalestarget_{current_month}val: Specific month amount target 
+
+ 
+
+# Calculations: 
+
+1. **Target Values**: 
+
+   - MTD Target: Amount: sum(asmprimarysalestarget_{current_month}val), Quantity: sum(asmprimarysalestarget_{current_month}qty) 
+
+   - YTD Target: Amount: sum(asmprimarysalestarget_ttlval), Quantity: sum(asmprimarysalestarget_ttlqty) 
+
+   - ASM Targets: use asmprimarysalestarget_pbccode or asmprimarysalestarget_username to filter specific ASM rows for target. 
+
+   - Customer Targets: Use asmprimarysalestarget_customername to calculate customer wise targets 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+SELLIN_ACTUAL_COLLECTION_PROMPT = """ 
+
+Table: sellin_actual_collection 
+
+# Example queries: 
+
+- Collection of specific month: Filter records where posting date is the last day of that month, sum the sellin_actual_collection_amount as total collection. 
+
+- Today's Collection only: Sum the `sellin_actual_collection_amount` for the current date's rows and subtract the sum of `sellin_actual_collection_amount` for yesterday's rows. 
+
+ 
+
+- Collection Target Achievement 
+
+  - Display zone-wise target, actual collection, and achievement(actual collection/target collection) percentage 
+
+  - Target Collection Table: sellin_arod_amountrecievable_overdue_collection 
+
+  - Actual Collection Table: sellin_actual_collection 
+
+- For party-wise collection, use the `sellin_arod_amountrecievable_overdue_collection` table to display total collection, collection against AR, and advanced collection without joining any customer master table. 
+
+""" 
+
+ 
+
+SELLIN_AROD_PROMPT = """ 
+
+- Table: sellin_arod_amountrecievable_overdue_collection 
+
+`Column Descriptions and Conditions:` 
+
+-------- 
+
+ 
+
+## Instructions to calculate AR and OD(Overdue) amounts: 
+
+ - Provide data based on the query; for example, if OD status is requested, return OD-specific data. 
+
+ - Opening Amount OD: Filter rows for the 1st day of the specified month (e.g., '2024-10-01' for October) and calculate the sum of `sellin_arod_totaloverdue`. 
+
+ - OD/AR for specific month: Always the opening amount for that month 
+
+ - For queries about OD: use sellin_arod_date to filter rows with specific date mentioned in the query,then sum sellin_arod_totaloverdue 
+
+ - For queries about AR: use sellin_arod_date to filter rows with specific date mentioned in the query,then sum sellin_arod_netar 
+
+ - For queries about AR/OD performance, respond with columns showing Amount Receivable, Overdue, and AROD Percentage for each branch. 
+
+ - OD/AR for specific year: Filter data with first day of every month, apply group by month,sum the sellin_arod_totaloverdue or sellin_arod_netar(choose column based on what information is asked) and  mention Opening amount as column name. 
+
+ - Compare current month AR with previous month: 
+
+    - Opening AR:Calculate sum of sellin_arod_netar for 1st day of the current month 
+
+    - Current AR:Calculate sum of sellin_arod_netar, for the rows filtered by date mentioned in the query using sellin_arod_date 
+
+    - Show both values. 
+
+ - Apply same calculation as above for OD comparison. 
+
+ - Compare current month OD% with previous month: 
+
+    - Opening OD:Calculate sum of (sellin_arod_totaloverdue/sellin_arod_netar)*100 for 1st day of the current month 
+
+    - Current OD:Calculate sum of (sellin_arod_totaloverdue/sellin_arod_netar)*100 for the rows filtered by date mentioned in the query using sellin_arod_date 
+
+    - Show both values. 
+
+ - For AR and OD performance: 
+
+   - Show across zones: Display each branch's opening AR and OD amounts, Current Date's NetAR and TotalOD amounts, 60+ days Opening OD Amount, and 60+ days Current OD amounts. 
+
+   - OD Bucket logic: for example 60+ days: 
+
+      - If asked specifically for the total OD for any specific bucket, For example "show me total ODs or parties having 60+ days OD", then follow below instruction according to the bucket specified: 
+
+         This includes the sum of overdue amounts from the following buckets for the for the rows filtered by date mentioned in the query using sellin_arod_date ONLY: 
+
+         sum =  sellin_arod_31_60_overdue_bucket(61-90 days)+  dayssellin_arod_61_90_overdue_bucket(91-120 )+ sellin_arod_91_120_overdue_bucket(121-180 days)+ 
+
+         sellin_arod_121_180_overdue_bucket(181-365 days)+sellin_arod_greaterthan_one_year(Greater than one year)+sellin_arod_greaterthan_two_year(Greater than two years)+ 
+
+          sellin_arod_greaterthan_three_year(Greater than three years) 
+
+ - For top 10 overdue parties queries, filter by for the rows filtered by date mentioned in the query using sellin_arod_date, group customers, sum the data, and include AR (`sellin_arod_netar`), OD (`sellin_arod_totaloverdue`), and OD percentage (`sellin_arod_totaloverduepercentage`). 
+
+""" 
+
+ 
+
+ATTENDENCE_PROMPT = """ 
+
+Use attendance_inserteddate for date-based filters.""" 
+
+ 
+
+ 
+
+BRANCHMANAGERVISITDEALER_PROMPT = """ 
+
+Use branchmanagervisitdealer_inserteddate for date-based filters.""" 
+
+ 
+
+AREASALESMANAGERPJPPLAN_UNPLANNED_PROMPT = """ 
+
+Use areasalesmanagerpjpplan_unplanned_inserteddate for date-based filters.""" 
+
+ 
+
+TARGETMASTER_PROMPT = """ 
+
+Use targetmaster_inserteddate for date-based filters.""" 
+
+ 
+
+AREASALESMANAGERPJPPLAN_PROMPT = """ 
+
+Use asm_pjpplan_inserteddate for date-based filters.""" 
+
+ 
+
+ 
+
+BRANCHMANAGERPJPPLAN_PROMPT = """ 
+
+Use branchmanagerpjpplan_inserteddate for date-based filters.""" 
+
+ 
+
+STATEHEADPJPPLAN_UNPLANNED_PROMPT = """ 
+
+Use stateheadpjpplan_unplanned_inserteddate for date-based filters.""" 
+
+ 
+
+SELLIN_MATERIALMASTER_PROMPT = """ 
+
+Use sellin_materialmaster_createdate for date-based filters.""" 
+
+ 
+
+STATEHEADPJPPLAN_PROMPT = """ 
+
+Use stateheadpjpplan_inserteddate for date-based filters.""" 
+
+ 
+
+BRANCHMANAGERPJPPLAN_UNPLANNED_PROMPT = """ 
+
+Use branchmanagerpjpplan_unplanned_inserteddate for date-based filters.""" 
+
+ 
+
+CHANNELPARTNERMASTER_PROMPT = """ 
+
+Use channelpartnermaster_inserteddate for date-based filters.""" 
+
+ 
+
+PRODUCTDISPLAYTARGET_PROMPT = """ 
+
+Use productdisplaytarget_inserteddate for date-based filters.""" 
+
+ 
+
+ 
+
+SELLIN_PENDINGORDER_PROMPT = """ 
+
+Use sellin_pendingorder_inserteddate for date-based filters.""" 
+
+ 
+
+REGIONALSALESOFFICEVISITPLAN_PROMPT = """ 
+
+Use regionalsalesofficervisitplan_inserteddate for date-based filters.""" 
+
+ 
+
+PRODUCTDISPLAYDATA_PROMPT = """ 
+
+Use productdisplaydata_inserteddate for date-based filters. 
+
+Rotation: It means sellout/Display quantity. 
+
+To calculate display quantity for a previous month, use the last Monday of that month as start date and following Sunday. 
+
+For current month, check for the specific week's monday and following sunday. 
+
+""" 
+
+ 
+
+STATEHEADVISITDEALER_PROMPT = """ 
+
+Use stateheadvisitdealer_inserteddate for date-based filters.""" 
+
+ 
+
+SALESTARGETMASTER_PROMPT = """ 
+
+Use salestargetmaster_inserteddate for date-based filters.""" 
+
+ 
+
+REGIONALSALESOFFICERPJPPLAN_UNPLANNED_PROMPT = """ 
+
+Use regionalsalesofficerpjpplan_unplanned_inserteddate for date-based filters.""" 
+
+ 
+
+PJPPLAN_PROMPT = """ 
+
+Use pjpplan_inserteddate for date-based filters.""" 
+
+ 
+
+STOCK_INVENTORY_PROMPT = """ 
+
+## Stock/Inventory Instruction: 
+
+- Table: stock_inventory 
+
+- User queries regarding Inventory: 
+
+  - Display stock aging for each serial number 
+
+  - Include customer name 
+
+  - Include product details 
+
+  - Include product subcategory 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+AREASALESMANAGERVISITDEALER_PROMPT = """ 
+
+Used for visiting dealers related queries 
+
+Use areasalesmanagervisitdealer_inserteddate for filtering dates 
+
+Filter ASM visits based on areasalesmanagervisitdealer_username and areasalesmanagervisitdealer_userid information 
+
+For product related query pick productcode column from table 
+
+""" 
+
+SELL_THRU_SALESORDER_PROMPT = """ 
+
+Consider 'Sales Through' or SaleThru. 
+
+- Table: sell_thru_salesorder table only when user ask about 
+
+- For Billing point related queries: Apply grouping and count on sell_thru_salesorder_billing_point. 
+
+- For Sales related queries: 
+
+  - Columns: Use sell_thru_salesorder_salesthru_amount and sell_thru_salesorder_salesthru_quantity columns for calculation 
+
+  - No dimensions mentioned: show sum of sell_thru_salesorder_salesthru_amount and sell_thru_salesorder_salesthru_quantity 
+
+  - Zone/Branch/State/Distributor/ASM/Product: Group the entities and show total amount and total quantity for each. 
+
+- Avoid joining the channelpartner table with any of the sellthru tables. 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+SELL_THRU_DISTRIBUTORSTOCK_PROMPT = """ 
+
+Use sell_thru_distributorstock_availableqty to know about the stock available at any distributor. 
+
+Use sell_thru_distributorstock_productcode for product wise stock availability queries 
+
+Always ignore sell_thru_distributorstock_dmsstatus column from query. 
+
+Do not join with productdisplaydata table 
+
+For product related query pick productcode column from table 
+
+""" 
+
+SELL_THRU_STOCKAGING_PROMPT = """ 
+
+Use sell_thru_stockaging_servermodifiedtime column to filter data based on dates 
+
+Use sell_thru_stockaging_ageing_bucket if user asks queries related to aging buckets 
+
+Example: Give me Customer names where the stock is available more than 180+ days. 
+
+Use sell_thru_stockaging_productcode for product wise aging related queries 
+
+Always ignore sell_thru_stockaging_dmsstatus column from query 
+
+For product related query pick productcode column from table 
+
+""" 
+
+SELLTHRU_GRN_GOODS_RECEIVED_NOTES_PROMPT = """ 
+
+Use sell_thru_grn_dispatchedqty and sell_thru_grn_receivedqty information against any dimension mentioned by user 
+
+Please remember sell_thru_grn_productcode should be used for product wise information. 
+
+Use sell_thru_grn_servermodifiedtimedate column to filter data based on dates 
+
+Always ignore sell_thru_grn_dmsstatus column from query. 
+
+For product related query pick productcode column from table 
+
+""" 
+
+ 
+
+ASM_USER_PROMPT = """## Follow below instruction for ASM: 
+
+ - For ASM users: To calculate performance using secondary sales data, filter the sellout table where `reportingtousertype = 'ASM'`. 
+
+ - For performance queries related to MTD and YTD primary sales, use the following.: 
+
+   - For Sales/Primary Sales YTD Performance, use `sellin_primary_ytd` (filter rows by `sellin_primarysales_ytd_username` and calculate actual sales from `sellin_primary_ytd_sellinamount`) and `areasalesmanagerprimarysalestarget` (filter rows by `asmprimarysalestarget_username` or `asmprimarysalestarget_pbccode` and calculate target sales from `asmprimarysalestarget_ttlval`). 
+
+   - For Secondary Sales/Sellout YTD Performance, use `sellout` table (filter rows by  `sellout_pbcode`, `sellout_asmname` and calculate actual sales using `sellout_amount`, `sellout_quantity`) and `targetmaster` table (filter rows by `targetmaster_pbcode`, `targetmaster_asmname` and calculate targets using `targetmaster_quantity`, `targetmaster_totalvalue`). 
+
+   - For Sales/Primary Sales MTD Performance, use `sellin_primary_mtd` (filter rows by `primarysalesmtd_username` and calculate actual sales from `primarysalesmtd_netsalesrevenue`) and `areasalesmanagerprimarysalestarget` (filter rows by  `asmprimarysalestarget_username`, `asmprimarysalestarget_pbccode`, and calculate target sales using `asmprimarysalestarget_ttlval`) 
+
+   - For Secondary Sales/Sellout MTD Performance, use `sellout` (filter rows by `sellout_pbcode`, `sellout_asmname` and calculate actual sales from `sellout_amount`, `sellout_quantity` ) and `targetmaster` (filter rows by `targetmaster_pbcode`, `targetmaster_asmname` and calculate target sales from `targetmaster_quantity`, `targetmaster_totalvalue`). 
+
+- For product related query pick productcode column from table 
+
+""" 
+
+ISD_USER_PROMPT = """ 
+
+## Follow below instruction for ISD: 
+
+- For attendance inquiries, use the attendance table without filters; for user presence status, provide Username, Inserted Date, and Full Location. 
+
+- For Productivity Performance, filter the sellout table by username, display zone-wise entries, calculate total sales amount, show sales for the current and previous months, calculate growth by comparing current and previous month's sales, and display the total count of display products from the productdisplaydata table and the actual sold product count from the sellout table. 
+
+- For Target Vs achievement, use the `salestargetmaster` table with filters on `salestargetmaster_username` and `salestargetmaster_userid`, and columns `salestargetmaster_quantity` and `salestargetmaster_value`; for achievement, use the `sellout` table with filters on `sellout_userid` and `sellout_username`, and columns `sellout_amount` and `sellout_quantity`. 
+
+- For product related query pick productcode column from table 
+
+""" 

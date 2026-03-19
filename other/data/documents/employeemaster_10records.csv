@@ -1,0 +1,11 @@
+,employeemaster_userloginid,employeemaster_username,employeemaster_zone,employeemaster_state,employeemaster_branch,employeemaster_city,employeemaster_address,employeemaster_pincode,employeemaster_email,employeemaster_usertype,employeemaster_pbccode,employeemaster_isactive,employeemaster_inserteddate
+0,7044,manoj kumar,west,maharashtra,mumbai-gt,mumbai,Address,,,asm,MUM009,True,2018-03-12 17:44:24.167
+1,00602949,mr. zhang  yunjie,,,,,,,zhangyunj@haier.com,administrator,,True,2020-07-07 12:58:59.633
+2,00593679,fan guafeng  /fu dongxia,,,,,,,fanguofeng@haier.com,pgh,,True,2020-07-07 12:58:59.647
+3,18000136,li  yong,,,,,,,liyong@haier.com,pgh,,True,2020-07-07 12:58:59.693
+4,00592585,liu  xuwen,,,,,,,liuxw@haier.com,pgh,,True,2020-07-07 12:58:59.693
+5,00081163,yu  shipeng,,,,,,,yushipeng@haier.com,pgh,,True,2020-07-07 12:58:59.693
+6,01069056,gao  kun,,,,,,,gaokun.ac@haier.com,pgh,,True,2020-07-07 12:58:59.693
+7,00011992,cai fasheng  /li ming,,,,,,,caifs@haier.com,pgh,,True,2020-07-07 12:58:59.713
+8,01076288,fang meng / ge feifan,,,,,,,fangmeng.wgg@haier.com,pgh,,True,2020-07-07 12:58:59.713
+9,admin,super admin,north1,delhi,,new delhi,Uttam Nagar,110059,rohan.thakur@haierindia.com,administrator,,True,2018-03-12 17:44:24.167
